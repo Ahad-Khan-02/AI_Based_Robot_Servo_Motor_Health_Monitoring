@@ -12,6 +12,8 @@ import logging
 import numpy as np
 import pandas as pd
 
+from models.autoencoder import AutoencoderModel
+from models.isolation_forest import IsolationForestModel
 from preprocessing.sliding_window import SlidingWindow
 from preprocessing.feature_engineering import FeatureEngineer
 from preprocessing.encoder import ProgramEncoder
@@ -126,22 +128,37 @@ class PredictionEngine:
 
         # Isolation Forest
 
-        self.motor_if = self.manager.load_isolation_forest(
-            "motor_if.pkl"
+        loaded_if = self.manager.load_isolation_forest("motor_if.pkl")
+
+        self.motor_if = IsolationForestModel.load(
+            loaded_if
         )
 
-        self.overall_if = self.manager.load_isolation_forest(
-            "overall_if.pkl"
+        loaded_if = self.manager.load_isolation_forest(
+                "overall_if.pkl"
+            )
+
+        self.overall_if = IsolationForestModel.load(
+            loaded_if
         )
 
         # Autoencoders
 
-        self.motor_ae = self.manager.load_autoencoder(
+        loaded_model = self.manager.load_autoencoder(
             "motor_ae.keras"
         )
 
-        self.overall_ae = self.manager.load_autoencoder(
+        self.motor_ae = AutoencoderModel.load(
+            loaded_model,
+            self.motor_threshold
+        )
+
+        loaded_model = self.manager.load_autoencoder(
             "overall_ae.keras"
+        )
+        self.overall_ae = AutoencoderModel.load(
+            loaded_model,
+            self.overall_threshold
         )
 
         # Scalers
@@ -411,7 +428,7 @@ class PredictionEngine:
 
         return round(
 
-            (if_health + ae_health) / 2,
+            (0.4 * if_health + 0.6 * ae_health) ,
 
             2
 
@@ -479,7 +496,7 @@ class PredictionEngine:
         if health >= 90:
             return "Healthy"
 
-        elif health >= 75:
+        elif health >= 70:
             return "Warning"
 
         else:

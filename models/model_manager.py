@@ -13,6 +13,7 @@ Handles saving and loading of:
 Author : Ahad
 """
 
+from fileinput import filename
 from pathlib import Path
 import joblib
 from tensorflow.keras.models import load_model
@@ -32,6 +33,8 @@ class ModelManager:
             parents=True,
             exist_ok=True
         )
+
+        filepath = self.model_dir / filename
 
     # -------------------------------------------------
     # Isolation Forest
@@ -93,7 +96,7 @@ class ModelManager:
         Save dictionary as JSON.
         """
 
-        filepath = os.path.join(self.model_folder, filename)
+        filepath = self.model_dir / filename
 
         with open(filepath, "w") as f:
             json.dump(data, f, indent=4)
@@ -108,7 +111,19 @@ class ModelManager:
         Load JSON file.
         """
 
-        filepath = os.path.join(self.model_folder, filename)
+        filepath = self.model_dir / filename
 
         with open(filepath, "r") as f:
             return json.load(f)
+        
+    def load_threshold(self, filename):
+        return joblib.load(
+            self.model_dir / filename
+        )
+    
+    def save_threshold(self, threshold, filename):
+
+        joblib.dump(
+            threshold,
+            self.model_dir / filename
+        )

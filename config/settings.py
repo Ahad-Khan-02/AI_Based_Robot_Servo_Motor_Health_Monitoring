@@ -76,6 +76,7 @@ LOOP_INTERVAL = 1.0       # seconds
 # is actually moving or simply waiting.
 
 CURRENT_ACTIVITY_THRESHOLD = 0.5
+WINDOW_SIZE = 20
 
 # Isolation Forest
 

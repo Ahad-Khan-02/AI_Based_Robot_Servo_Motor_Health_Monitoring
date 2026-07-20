@@ -27,7 +27,6 @@ class FeatureEngineer:
     def create_motor_feature_vector(
         self,
         window_df,
-        motor_name,
         motor_encoded
     ):
 
@@ -82,9 +81,10 @@ class FeatureEngineer:
 
         for motor_id in range(1, len(MOTOR_NAMES) + 1):
 
-            current_matrix.extend(
+            current_matrix.append(
                 window_df[f"IQARM_{motor_id}"].values
             )
+            current_matrix = np.concatenate(current_matrix)
 
             torque_matrix.extend(
                 window_df[f"TRQNM_{motor_id}"].values

@@ -219,8 +219,6 @@ class RobotDatabase:
 
         ))
 
-        self.connection.commit()
-
         return self.cursor.lastrowid
 
     
@@ -235,6 +233,7 @@ class RobotDatabase:
         robot_id,
         program,
         motor,
+        prediction_type,
         health,
         status,
         if_score,
@@ -268,7 +267,7 @@ class RobotDatabase:
 
             )
 
-            VALUES(?,?,?,?,?,?,?,?,?)
+            VALUES(?,?,?,?,?,?,?,?,?,?)
 
         """,
 
@@ -283,6 +282,8 @@ class RobotDatabase:
 
             motor,
 
+            prediction_type,
+
             health,
 
             status,
@@ -295,7 +296,6 @@ class RobotDatabase:
 
         ))
 
-        self.connection.commit()
 
     # --------------------------------------------------
     # Insert Alert
@@ -333,13 +333,15 @@ class RobotDatabase:
 
         )
 
-        VALUES(?,?,?,?)
+        VALUES(?,?,?,?,?)
 
         """,
 
         (
 
             timestamp,
+
+            robot_id,
 
             motor,
 
@@ -349,7 +351,6 @@ class RobotDatabase:
 
         ))
 
-        self.connection.commit()
 
     # --------------------------------------------------
     # Get Recent Raw Data
@@ -370,11 +371,13 @@ class RobotDatabase:
         """, (limit,))
 
         return self.cursor.fetchall()
+    
+    def commit(self):
+        self.connection.commit()    
 
     # --------------------------------------------------
     # Close Database
     # --------------------------------------------------
 
     def close(self):
-
         self.connection.close()

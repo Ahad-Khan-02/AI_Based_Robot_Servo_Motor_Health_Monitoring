@@ -8,6 +8,7 @@ Extracts statistical and signal-processing features
 from sliding window data.
 """
 
+from blinker import signal
 import numpy as np
 import pandas as pd
 
@@ -71,6 +72,12 @@ class WaveformFeatureExtractor:
     def mean_absolute_value(self, signal):
 
         return np.mean(np.abs(signal))
+    
+    def mad(self, signal):
+        mad = np.median(
+        np.abs(signal - np.median(signal))
+        )
+        return mad
 
     # =====================================================
     # Shape Features
@@ -133,15 +140,20 @@ class WaveformFeatureExtractor:
 
     def skewness(self, signal):
 
-        return skew(signal)
+        value = skew(signal)
+
+        return np.nan_to_num(value)
 
     def kurtosis(self, signal):
 
-        return kurtosis(signal)
+        value = kurtosis(signal)
+
+        return np.nan_to_num(value)
 
     def entropy(self, signal):
 
         hist, _ = np.histogram(signal, bins=10)
+        hist = hist / np.sum(hist)
 
         return entropy(hist + 1)
 
@@ -153,7 +165,10 @@ class WaveformFeatureExtractor:
 
         x = np.arange(len(signal))
 
-        m, _ = np.polyfit(x, signal, 1)
+        if len(signal) < 2:
+            return 0
+
+        m, _ = np.polyfit(...)
 
         return m
 

@@ -94,7 +94,7 @@ def create_features(data: pd.DataFrame, window: int = 5) -> pd.DataFrame:
     # ---------------------------------------------------
 
     features["current_torque_ratio"] = (
-        features["mean_current"] /
+        features["mean_current"].abs() /
         features["mean_torque"].abs().replace(0, np.nan)
     )
 

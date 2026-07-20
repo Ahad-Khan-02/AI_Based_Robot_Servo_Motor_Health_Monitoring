@@ -21,6 +21,18 @@ class IsolationForestModel:
             random_state=random_state
         )
 
+    @classmethod
+    def load(cls, sklearn_model):
+        """
+        Create wrapper from a loaded sklearn Isolation Forest.
+        """
+
+        wrapper = cls()
+
+        wrapper.model = sklearn_model
+
+        return wrapper
+
     def train(self, X):
 
         self.model.fit(X)
@@ -46,11 +58,14 @@ class IsolationForestModel:
 
         scores = self.score_samples(X)
 
-        health = (
-            (scores - reference_min)
-            /
-            (reference_max - reference_min)
+        denominator = max(
+            reference_max-reference_min,
+            1e-9
         )
+
+        health = (
+            scores-reference_min
+        ) / denominator
 
         health = np.clip(health, 0, 1)
 
@@ -88,7 +103,10 @@ class IsolationForestModel:
             self.is_anomaly(X)[0]
         )
 
-        confidence = abs(raw_score)
+        confidence = min(
+                100,
+                health
+            )
 
         return PredictionResult(
 
@@ -104,9 +122,3 @@ class IsolationForestModel:
 
         )
     
-    def score_samples(self, X):
-        """
-        Return raw Isolation Forest scores.
-        Higher values indicate healthier samples.
-        """
-        return self.model.score_samples(X)

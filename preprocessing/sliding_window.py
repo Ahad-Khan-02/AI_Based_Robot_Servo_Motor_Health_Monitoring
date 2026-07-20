@@ -121,7 +121,7 @@ class SlidingWindow:
         Convert sliding window into DataFrame.
         """
 
-        return pd.DataFrame(list(self.buffer))
+        return pd.DataFrame.from_records(self.buffer)
 
     # ======================================================
     # Dictionary

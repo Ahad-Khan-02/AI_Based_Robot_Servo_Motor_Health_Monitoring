@@ -214,18 +214,12 @@ class AutoencoderModel:
 
     def health_score(
         self,
-        X,
-        threshold
     ):
 
-        error = self.reconstruction_error(X)
-
-        health = np.maximum(
-
+        health = np.clip(
+            health,
             0,
-
-            100 * (1 - error / threshold)
-
+            100
         )
 
         return health
@@ -260,13 +254,9 @@ class AutoencoderModel:
 
         )
 
-        confidence = min(
-
-            100,
-
-            health
-
-        )
+        confidence = abs(
+                error / threshold
+            )
 
         return PredictionResult(
 
@@ -283,3 +273,17 @@ class AutoencoderModel:
             model_name="Autoencoder"
 
         )
+    
+
+    @classmethod
+    def load(cls, keras_model, threshold):
+
+        input_dim = keras_model.input_shape[-1]
+
+        wrapper = cls(input_dim=input_dim)
+
+        wrapper.model = keras_model
+
+        wrapper.threshold = threshold
+
+        return wrapper

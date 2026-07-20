@@ -76,6 +76,11 @@ class ModelTrainer:
             errors="ignore"
         )
 
+        X = X.dropna(
+            axis=1,
+            how="all"
+        )
+
         X = X.select_dtypes(
             include=["number"]
         )
@@ -360,7 +365,7 @@ class ModelTrainer:
 
         self.manager.save_isolation_forest(
 
-            if_model.model,
+            if_model,
 
             "motor_if.pkl",
 
@@ -368,7 +373,7 @@ class ModelTrainer:
 
         self.manager.save_autoencoder(
 
-            autoencoder.model,
+            autoencoder,
 
             "motor_ae.keras"
 
