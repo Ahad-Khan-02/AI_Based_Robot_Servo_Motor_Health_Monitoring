@@ -44,6 +44,20 @@ ROBOT_PORT = 23
 
 USERNAME = "as"
 
+NUM_MOTORS = 6
+
+MOTOR_NAMES = [
+    "JT1",
+    "JT2",
+    "JT3",
+    "JT4",
+    "JT5",
+    "JT6",
+]
+
+CURRENT_PREFIX = "IQARM"
+TORQUE_PREFIX = "TRQNM"
+
 # ==========================================================
 # DATA COLLECTION SETTINGS
 # ==========================================================
@@ -92,3 +106,12 @@ CSV_FOLDER.mkdir(parents=True, exist_ok=True)
 MODEL_FOLDER.mkdir(parents=True, exist_ok=True)
 
 STORAGE_FOLDER.mkdir(parents=True, exist_ok=True)
+
+# ==========================================================
+# PROGRAM SETTINGS
+# ==========================================================
+
+# Minimum samples required before a newly discovered
+# program is considered ready for model retraining.
+
+MIN_PROGRAM_SAMPLES = 1000

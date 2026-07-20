@@ -70,68 +70,36 @@ class RobotDatabase:
         )
         """)
 
-        # ==========================
-        # PROCESSED DATA
-        # ==========================
-
-        self.cursor.execute("""
-        CREATE TABLE IF NOT EXISTS processed_data(
-
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-            raw_data_id INTEGER,
-
-            timestamp TEXT,
-
-            program TEXT,
-
-            motor TEXT,
-
-            current REAL,
-
-            torque REAL,
-
-            current_change REAL,
-
-            torque_change REAL,
-
-            moving_average REAL,
-
-            rolling_std REAL,
-
-            current_torque_ratio REAL,
-
-            FOREIGN KEY(raw_data_id)
-            REFERENCES raw_data(id)
-
-        )
-        """)
+        
 
         # ==========================
         # PREDICTIONS
         # ==========================
 
         self.cursor.execute("""
-        CREATE TABLE IF NOT EXISTS predictions(
+                CREATE TABLE IF NOT EXISTS predictions(
 
             id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-            processed_data_id INTEGER,
+            timestamp TEXT NOT NULL,
 
-            timestamp TEXT,
+            robot_id TEXT NOT NULL,
 
-            motor TEXT,
+            program TEXT NOT NULL,
 
-            model_name TEXT,
+            motor TEXT NOT NULL,
+                            
+            prediction_type TEXT,
 
-            anomaly_score REAL,
+            health REAL,
 
-            health_status TEXT,
+            status TEXT,
 
-            is_anomaly INTEGER,
+            if_score REAL,
 
-            FOREIGN KEY(processed_data_id)
-            REFERENCES processed_data(id)
+            ae_error REAL,
+
+            is_anomaly INTEGER
 
         )
         """)
@@ -146,6 +114,8 @@ class RobotDatabase:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
 
             timestamp TEXT,
+                            
+            robot_id TEXT,
 
             motor TEXT,
 
@@ -187,7 +157,7 @@ class RobotDatabase:
 
             anomaly_count INTEGER,
 
-            health_status TEXT
+            average_health REAL
 
         )
         """)
@@ -253,161 +223,73 @@ class RobotDatabase:
 
         return self.cursor.lastrowid
 
-    # --------------------------------------------------
-    # Insert Processed Data
-    # --------------------------------------------------
-
-    def insert_processed_data(
-
-            self,
-
-            raw_data_id,
-
-            timestamp,
-
-            program,
-
-            motor,
-
-            current,
-
-            torque,
-
-            current_change,
-
-            torque_change,
-
-            moving_average,
-
-            rolling_std,
-
-            current_torque_ratio
-
-    ):
-
-        self.cursor.execute("""
-
-        INSERT INTO processed_data(
-
-        raw_data_id,
-
-        timestamp,
-
-        program,
-
-        motor,
-
-        current,
-
-        torque,
-
-        current_change,
-
-        torque_change,
-
-        moving_average,
-
-        rolling_std,
-
-        current_torque_ratio
-
-        )
-
-        VALUES(?,?,?,?,?,?,?,?,?,?,?)
-
-        """,
-
-        (
-
-            raw_data_id,
-
-            timestamp,
-
-            program,
-
-            motor,
-
-            current,
-
-            torque,
-
-            current_change,
-
-            torque_change,
-
-            moving_average,
-
-            rolling_std,
-
-            current_torque_ratio
-
-        ))
-
-        self.connection.commit()
-
-        return self.cursor.lastrowid
+    
 
     # --------------------------------------------------
     # Insert Prediction
     # --------------------------------------------------
 
     def insert_prediction(
-
-            self,
-
-            processed_data_id,
-
-            timestamp,
-
-            motor,
-
-            model_name,
-
-            anomaly_score,
-
-            health_status,
-
-            is_anomaly
-
+        self,
+        timestamp,
+        robot_id,
+        program,
+        motor,
+        health,
+        status,
+        if_score,
+        ae_error,
+        is_anomaly
     ):
 
         self.cursor.execute("""
 
         INSERT INTO predictions(
 
-        processed_data_id,
+            timestamp,
 
-        timestamp,
+            robot_id,
 
-        motor,
+            program,
 
-        model_name,
+            motor,
+                            
+            prediction_type,
 
-        anomaly_score,
+            health,
 
-        health_status,
+            status,
 
-        is_anomaly
+            if_score,
 
-        )
+            ae_error,
 
-        VALUES(?,?,?,?,?,?,?)
+            is_anomaly
+
+            )
+
+            VALUES(?,?,?,?,?,?,?,?,?)
 
         """,
 
         (
 
-            processed_data_id,
 
             timestamp,
 
+            robot_id,
+
+            program,
+
             motor,
 
-            model_name,
+            health,
 
-            anomaly_score,
+            status,
 
-            health_status,
+            if_score,
+
+            ae_error,
 
             is_anomaly
 
@@ -425,6 +307,8 @@ class RobotDatabase:
 
             timestamp,
 
+            robot_id,
+
             motor,
 
             severity,
@@ -438,6 +322,8 @@ class RobotDatabase:
         INSERT INTO alerts(
 
         timestamp,
+                            
+        robot_id,
 
         motor,
 
