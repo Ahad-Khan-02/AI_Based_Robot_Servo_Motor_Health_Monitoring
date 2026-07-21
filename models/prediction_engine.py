@@ -128,47 +128,20 @@ class PredictionEngine:
 
         # Isolation Forest
 
-        loaded_if = self.manager.load_isolation_forest("motor_if.pkl")
+        loaded_if = self.manager.load_isolation_forest(
+             "motor_if.pkl"
+        )
 
         self.motor_if = IsolationForestModel.load(
             loaded_if
         )
 
         loaded_if = self.manager.load_isolation_forest(
-                "overall_if.pkl"
-            )
+            "overall_if.pkl"
+        )
 
         self.overall_if = IsolationForestModel.load(
             loaded_if
-        )
-
-        # Autoencoders
-
-        loaded_model = self.manager.load_autoencoder(
-            "motor_ae.keras"
-        )
-
-        self.motor_ae = AutoencoderModel.load(
-            loaded_model,
-            self.motor_threshold
-        )
-
-        loaded_model = self.manager.load_autoencoder(
-            "overall_ae.keras"
-        )
-        self.overall_ae = AutoencoderModel.load(
-            loaded_model,
-            self.overall_threshold
-        )
-
-        # Scalers
-
-        self.motor_scaler = self.manager.load_scaler(
-            "motor_scaler.pkl"
-        )
-
-        self.overall_scaler = self.manager.load_scaler(
-            "overall_scaler.pkl"
         )
 
         # Thresholds
@@ -183,7 +156,39 @@ class PredictionEngine:
 
         logger.info("All models loaded successfully.")
 
-        # ==================================================
+        # Autoencoders
+
+        loaded_ae = self.manager.load_autoencoder(
+            "motor_ae.keras"
+        )
+
+        self.motor_ae = AutoencoderModel.load(
+            loaded_ae,
+            self.motor_threshold
+        )
+
+        loaded_ae = self.manager.load_autoencoder(
+            "overall_ae.keras"
+        )
+
+        self.overall_ae = AutoencoderModel.load(
+            loaded_ae,
+            self.overall_threshold
+        )
+
+        # Scalers
+
+        self.motor_scaler = self.manager.load_scaler(
+            "motor_scaler.pkl"
+        )
+
+        self.overall_scaler = self.manager.load_scaler(
+            "overall_scaler.pkl"
+        )
+
+        
+
+    # ==================================================
     # Add Robot Sample
     # ==================================================
 

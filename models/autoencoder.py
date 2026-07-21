@@ -214,7 +214,16 @@ class AutoencoderModel:
 
     def health_score(
         self,
+        X,
+        threshold
     ):
+        """
+        Convert reconstruction error into a 0–100 health score.
+        """
+
+        error = self.reconstruction_error(X)
+
+        health = 100 * (1 - (error / threshold))
 
         health = np.clip(
             health,
@@ -243,10 +252,7 @@ class AutoencoderModel:
 
         error = self.reconstruction_error(X)[0]
 
-        health = self.health_score(
-            X,
-            threshold
-        )[0]
+        health = self.health_score(X,threshold)[0]
 
         anomaly = bool(
 

@@ -13,7 +13,6 @@ Handles saving and loading of:
 Author : Ahad
 """
 
-from fileinput import filename
 from pathlib import Path
 import joblib
 from tensorflow.keras.models import load_model
@@ -33,8 +32,6 @@ class ModelManager:
             parents=True,
             exist_ok=True
         )
-
-        filepath = self.model_dir / filename
 
     # -------------------------------------------------
     # Isolation Forest
