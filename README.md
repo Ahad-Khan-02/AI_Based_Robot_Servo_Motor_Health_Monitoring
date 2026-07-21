@@ -68,25 +68,25 @@ Stop collection safely with `Ctrl+C`.
 After enough healthy data has been collected, process the CSV backup:
 
 ```powershell
-python main.py data/raw/robot_sensor_data.csv
+python main.py --train
 ```
 
-The pipeline validates timestamps and values, removes duplicate timestamps, fills small missing numeric gaps, creates current/torque features, compares Isolation Forest with an autoencoder, saves the better model, stores predictions, and generates `Healthy`, `Warning`, and `Critical` alerts.
+The training pipeline loads the latest stored raw readings from SQLite, cleans them, encodes programs, creates current/torque features, compares Isolation Forest with an autoencoder, saves the better model, and stores training metadata.
 
 ## Synthetic test data
 
 `data/raw/synthetic_robot_sensor_data.csv` contains 120 generated readings with the required 13-column format. The final four rows are deliberately unusual so anomaly and alert views can be tested.
 
 ```powershell
-python main.py data/raw/synthetic_robot_sensor_data.csv
+python main.py --collect
 ```
 
-Use this file only to test the application flow. Train the production model with healthy readings collected from the robot.
+Use the collector to populate the database with live readings before training.
 
 ## Launch the dashboard
 
 ```powershell
-streamlit run app/streamlit_app.py
+python main.py --dashboard
 ```
 
 The dashboard includes the main live overview plus EDA, motor analytics, predictions, alerts, settings, and model-evaluation pages.

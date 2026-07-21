@@ -69,6 +69,8 @@ def main():
     logger.info("AI MODEL TRAINING PIPELINE STARTED")
     logger.info("=" * 70)
 
+    db = None
+
     try:
 
         # --------------------------------------------------
@@ -82,6 +84,10 @@ def main():
         logger.info("Loading raw data...")
 
         raw_df = db.get_latest_raw_data()
+
+        if raw_df.empty:
+
+            raise RuntimeError("No raw data available for training.")
 
         logger.info(f"Rows Loaded : {len(raw_df)}")
 
@@ -162,8 +168,10 @@ def main():
         raise e
     
     finally:
-        
-        db.close()
+
+        if db is not None:
+
+            db.close()
 
         logger.info("Database connection closed.")
 

@@ -251,7 +251,7 @@ class RobotCollector:
         if "program name" in response.lower():
             return "IDLE"
 
-        return "uzair"
+        return "UNKNOWN"
     
     
     async def get_sample(self):

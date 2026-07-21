@@ -61,16 +61,34 @@ class DataPreprocessor:
 
         connection = sqlite3.connect(self.database_path)
 
-        query = """
-            SELECT *
-            FROM raw_data
-            ORDER BY timestamp ASC
-        """
+        if limit is not None:
 
-        if limit:
-            query += f" LIMIT {limit}"
+            query = """
+                SELECT *
+                FROM (
+                    SELECT *
+                    FROM raw_data
+                    ORDER BY timestamp DESC
+                    LIMIT ?
+                )
+                ORDER BY timestamp ASC
+            """
 
-        df = pd.read_sql_query(query, connection)
+            df = pd.read_sql_query(
+                query,
+                connection,
+                params=(limit,)
+            )
+
+        else:
+
+            query = """
+                SELECT *
+                FROM raw_data
+                ORDER BY timestamp ASC
+            """
+
+            df = pd.read_sql_query(query, connection)
 
         connection.close()
 
@@ -161,12 +179,18 @@ class DataPreprocessor:
     # Complete preprocessing pipeline
     # -----------------------------------------------------
 
-    def preprocess(self, limit=None):
+    def preprocess(self, dataframe=None, limit=None):
         """
         Run the complete preprocessing pipeline.
         """
 
-        df = self.load_data(limit)
+        if dataframe is None:
+
+            df = self.load_data(limit)
+
+        else:
+
+            df = dataframe.copy()
 
         df = self.standardize_columns(df)
 

@@ -27,11 +27,12 @@ class FeatureEngineer:
     def create_motor_feature_vector(
         self,
         window_df,
-        motor_encoded
+        motor_name,
+        motor_id
     ):
 
-        current_col = f"{CURRENT_PREFIX}_{motor_encoded}"
-        torque_col = f"{TORQUE_PREFIX}_{motor_encoded}"
+        current_col = f"{CURRENT_PREFIX}_{motor_id}"
+        torque_col = f"{TORQUE_PREFIX}_{motor_id}"
 
         current_signal = window_df[current_col].values
         torque_signal = window_df[torque_col].values
@@ -45,7 +46,8 @@ class FeatureEngineer:
         feature_vector["program_encoded"] = window_df.iloc[-1]["program_encoded"]
 
         # Motor
-        feature_vector["motor_encoded"] = motor_encoded
+        feature_vector["motor_encoded"] = motor_id
+        feature_vector["motor_name"] = motor_name
 
         # Current Features
         for key, value in current_features.items():
@@ -84,14 +86,13 @@ class FeatureEngineer:
             current_matrix.append(
                 window_df[f"IQARM_{motor_id}"].values
             )
-            current_matrix = np.concatenate(current_matrix)
 
-            torque_matrix.extend(
+            torque_matrix.append(
                 window_df[f"TRQNM_{motor_id}"].values
             )
 
-        current_matrix = np.array(current_matrix)
-        torque_matrix = np.array(torque_matrix)
+        current_matrix = np.concatenate(current_matrix)
+        torque_matrix = np.concatenate(torque_matrix)
 
         current_features = self.extractor.extract_features(current_matrix)
 
@@ -136,7 +137,6 @@ class FeatureEngineer:
                 window_df,
 
                 motor_name,
-
                 motor_id
 
             )

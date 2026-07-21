@@ -162,13 +162,12 @@ class WaveformFeatureExtractor:
     # =====================================================
 
     def slope(self, signal):
-
-        x = np.arange(len(signal))
-
         if len(signal) < 2:
             return 0
 
-        m, _ = np.polyfit(...)
+        x = np.arange(len(signal))
+
+        m, _ = np.polyfit(x, signal, 1)
 
         return m
 

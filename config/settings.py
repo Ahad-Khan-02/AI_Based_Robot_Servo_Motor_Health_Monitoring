@@ -31,6 +31,7 @@ DATABASE_PATH = STORAGE_FOLDER / "database.db"
 
 # Machine Learning models
 MODEL_FOLDER = PROJECT_ROOT / "storage" / "saved_models"
+MODELS_DIR = MODEL_FOLDER
 
 # ==========================================================
 # ROBOT SETTINGS
@@ -65,6 +66,7 @@ TORQUE_PREFIX = "TRQNM"
 READ_TIMEOUT = 2          # seconds
 
 LOOP_INTERVAL = 1.0       # seconds
+SAMPLING_INTERVAL = LOOP_INTERVAL
 
 # ==========================================================
 # AI SETTINGS
@@ -83,6 +85,12 @@ ISOLATION_FOREST_CONTAMINATION = 0.05
 ISOLATION_FOREST_TREES = 200
 
 RANDOM_STATE = 42
+
+IF_CONTAMINATION = ISOLATION_FOREST_CONTAMINATION
+AE_EPOCHS = 50
+AE_BATCH_SIZE = 32
+AE_VALIDATION_SPLIT = 0.2
+AE_THRESHOLD_PERCENTILE = 95
 
 # ==========================================================
 # HOURLY SUMMARY

@@ -19,6 +19,18 @@ import pandas as pd
 from config.settings import DATABASE_PATH
 
 
+def read_table(table_name, database_path=DATABASE_PATH):
+    connection = sqlite3.connect(database_path)
+
+    try:
+        return pd.read_sql_query(
+            f"SELECT * FROM {table_name}",
+            connection
+        )
+    finally:
+        connection.close()
+
+
 class RobotDatabase:
 
     def __init__(self):
@@ -359,19 +371,19 @@ class RobotDatabase:
 
     def get_latest_raw_data(self, limit=100):
 
-        self.cursor.execute("""
-
+        query = """
         SELECT *
-
         FROM raw_data
-
         ORDER BY id DESC
-
         LIMIT ?
+        """
 
-        """, (limit,))
+        df = self.execute_query(
+            query,
+            (limit,)
+        )
 
-        return self.cursor.fetchall()
+        return df.iloc[::-1].reset_index(drop=True)
     
     def commit(self):
         self.connection.commit()    
