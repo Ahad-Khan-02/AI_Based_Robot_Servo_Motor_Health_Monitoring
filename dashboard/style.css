@@ -1,0 +1,1144 @@
+/*=========================================================
+AI-Based Robot Motor Current Waveform Monitoring
+Industrial Dashboard Theme
+Part 1/2
+=========================================================*/
+
+/* ---------- Google Font ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/* ---------- Root ---------- */
+
+:root{
+
+    --bg:#0f172a;
+    --card:#1e293b;
+    --card-hover:#243348;
+
+    --primary:#2563eb;
+    --secondary:#0ea5e9;
+
+    --success:#22c55e;
+    --warning:#f59e0b;
+    --danger:#ef4444;
+    --info:#38bdf8;
+
+    --text:#f8fafc;
+    --text-light:#cbd5e1;
+    --text-muted:#94a3b8;
+
+    --border:#334155;
+
+    --shadow:0 8px 24px rgba(0,0,0,.25);
+
+    --radius:18px;
+
+}
+
+/* ---------- Global ---------- */
+
+html,
+body,
+[class*="css"]{
+
+    font-family:'Inter',sans-serif;
+
+}
+
+.stApp{
+
+    background:var(--bg);
+    color:var(--text);
+
+}
+
+/* ---------- Main ---------- */
+
+.main .block-container{
+
+    padding-top:2rem;
+    padding-bottom:2rem;
+    padding-left:2rem;
+    padding-right:2rem;
+    max-width:1600px;
+
+}
+
+/* ---------- Sidebar ---------- */
+
+section[data-testid="stSidebar"]{
+
+    background:#111827;
+    border-right:1px solid var(--border);
+
+}
+
+section[data-testid="stSidebar"] *{
+
+    color:var(--text);
+
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3{
+
+    color:white;
+    font-weight:700;
+
+}
+
+/* ---------- Headers ---------- */
+
+h1{
+
+    color:white;
+    font-size:2.2rem;
+    font-weight:800;
+
+}
+
+h2{
+
+    color:white;
+    font-weight:700;
+
+}
+
+h3{
+
+    color:white;
+    font-weight:600;
+
+}
+
+/* ---------- Divider ---------- */
+
+hr{
+
+    border:none;
+    border-top:1px solid var(--border);
+    margin-top:25px;
+    margin-bottom:25px;
+
+}
+
+/* ---------- Metric ---------- */
+
+[data-testid="metric-container"]{
+
+    background:var(--card);
+
+    border-radius:16px;
+
+    padding:18px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+    transition:.25s;
+
+}
+
+[data-testid="metric-container"]:hover{
+
+    transform:translateY(-3px);
+
+    background:var(--card-hover);
+
+}
+
+/* ---------- KPI Card ---------- */
+
+.kpi-card{
+
+    background:var(--card);
+
+    border-radius:18px;
+
+    padding:22px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+    transition:.25s;
+
+}
+
+.kpi-card:hover{
+
+    transform:translateY(-4px);
+
+    border-color:var(--primary);
+
+}
+
+.kpi-title{
+
+    color:var(--text-light);
+
+    font-size:.9rem;
+
+    font-weight:600;
+
+}
+
+.kpi-value{
+
+    font-size:2rem;
+
+    font-weight:800;
+
+    color:white;
+
+    margin-top:10px;
+
+}
+
+.kpi-subtitle{
+
+    color:var(--text-muted);
+
+    margin-top:8px;
+
+    font-size:.85rem;
+
+}
+
+/* ---------- Industrial Card ---------- */
+
+.industrial-card{
+
+    background:linear-gradient(
+
+        145deg,
+
+        #1e293b,
+
+        #172033
+
+    );
+
+    border-radius:20px;
+
+    padding:24px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+    transition:.3s;
+
+}
+
+.industrial-card:hover{
+
+    transform:translateY(-5px);
+
+    border-color:var(--secondary);
+
+}
+
+.industrial-title{
+
+    color:var(--text-light);
+
+    font-size:.95rem;
+
+    font-weight:600;
+
+}
+
+.industrial-value{
+
+    color:white;
+
+    font-size:2rem;
+
+    font-weight:800;
+
+    margin-top:12px;
+
+}
+
+.industrial-status{
+
+    color:var(--info);
+
+    margin-top:12px;
+
+    font-size:.9rem;
+
+}
+
+/* ---------- Robot Status ---------- */
+
+.robot-status{
+
+    background:linear-gradient(
+
+        135deg,
+
+        #1d4ed8,
+
+        #2563eb
+
+    );
+
+    color:white;
+
+    border-radius:20px;
+
+    padding:22px;
+
+    box-shadow:var(--shadow);
+
+}
+
+.robot-status h2{
+
+    margin:0;
+
+    font-size:1.4rem;
+
+}
+
+.robot-status p{
+
+    margin-top:8px;
+
+    color:#e5e7eb;
+
+}
+
+/* ---------- Health Banner ---------- */
+
+.health-banner{
+
+    padding:18px;
+
+    border-radius:18px;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    margin-bottom:18px;
+
+}
+
+.health-good{
+
+    background:rgba(34,197,94,.15);
+
+    border-left:6px solid var(--success);
+
+}
+
+.health-warning{
+
+    background:rgba(245,158,11,.15);
+
+    border-left:6px solid var(--warning);
+
+}
+
+.health-critical{
+
+    background:rgba(239,68,68,.15);
+
+    border-left:6px solid var(--danger);
+
+}
+
+/* ---------- Motor Card ---------- */
+
+.motor-card{
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    padding:20px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+    transition:.25s;
+
+}
+
+.motor-card:hover{
+
+    transform:translateY(-4px);
+
+    border-color:var(--primary);
+
+}
+
+.motor-title{
+
+    color:white;
+
+    font-size:1.15rem;
+
+    font-weight:700;
+
+}
+
+.motor-health{
+
+    font-size:2rem;
+
+    font-weight:800;
+
+    margin-top:15px;
+
+}
+
+.motor-label{
+
+    color:var(--text-light);
+
+    font-size:.85rem;
+
+}
+
+.motor-value{
+
+    color:white;
+
+    font-weight:700;
+
+}
+
+/* ---------- Plotly ---------- */
+
+.js-plotly-plot{
+
+    background:var(--card);
+
+    border-radius:20px;
+
+    padding:12px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+}
+
+/* ---------- DataFrame ---------- */
+
+[data-testid="stDataFrame"]{
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    border:1px solid var(--border);
+
+}
+
+/* ---------- Inputs ---------- */
+
+.stSelectbox,
+.stSlider,
+.stTextInput{
+
+    background:transparent;
+
+}
+
+/* ---------- Buttons ---------- */
+
+.stButton>button{
+
+    background:var(--primary);
+
+    color:white;
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:.6rem 1.2rem;
+
+    font-weight:600;
+
+    transition:.25s;
+
+}
+
+.stButton>button:hover{
+
+    background:#1d4ed8;
+
+    transform:translateY(-2px);
+
+}
+
+/* ---------- Scrollbar ---------- */
+
+::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#0f172a;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#334155;
+
+    border-radius:10px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:#475569;
+
+}
+
+/* ---------- Text ---------- */
+
+p{
+
+    color:var(--text-light);
+
+}
+
+label{
+
+    color:white !important;
+
+    font-weight:600;
+
+}
+
+small{
+
+    color:var(--text-muted);
+
+}
+
+/* ---------- Utility ---------- */
+
+.text-success{
+
+    color:var(--success);
+
+}
+
+.text-warning{
+
+    color:var(--warning);
+
+}
+
+.text-danger{
+
+    color:var(--danger);
+
+}
+
+.text-info{
+
+    color:var(--info);
+
+}
+
+.shadow{
+
+    box-shadow:var(--shadow);
+
+}
+
+.rounded{
+
+    border-radius:18px;
+
+}
+
+/*=========================================================
+AI-Based Robot Motor Current Waveform Monitoring
+Industrial Dashboard Theme
+Part 2/2
+=========================================================*/
+
+/* ---------- Alert Cards ---------- */
+
+.alert-card{
+
+    padding:18px;
+
+    border-radius:18px;
+
+    margin-bottom:15px;
+
+    border-left:6px solid;
+
+    box-shadow:var(--shadow);
+
+    transition:.25s;
+
+}
+
+.alert-card:hover{
+
+    transform:translateY(-3px);
+
+}
+
+.alert-critical{
+
+    background:rgba(239,68,68,.15);
+
+    border-color:var(--danger);
+
+}
+
+.alert-warning{
+
+    background:rgba(245,158,11,.15);
+
+    border-color:var(--warning);
+
+}
+
+.alert-info{
+
+    background:rgba(14,165,233,.15);
+
+    border-color:var(--info);
+
+}
+
+.alert-title{
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    color:white;
+
+}
+
+.alert-message{
+
+    margin-top:8px;
+
+    color:var(--text-light);
+
+}
+
+.alert-time{
+
+    margin-top:10px;
+
+    color:var(--text-muted);
+
+    font-size:.85rem;
+
+}
+
+/* ---------- Status Badges ---------- */
+
+.badge{
+
+    display:inline-block;
+
+    padding:6px 14px;
+
+    border-radius:50px;
+
+    font-size:.8rem;
+
+    font-weight:700;
+
+}
+
+.badge-success{
+
+    background:rgba(34,197,94,.2);
+
+    color:var(--success);
+
+}
+
+.badge-warning{
+
+    background:rgba(245,158,11,.2);
+
+    color:var(--warning);
+
+}
+
+.badge-danger{
+
+    background:rgba(239,68,68,.2);
+
+    color:var(--danger);
+
+}
+
+.badge-info{
+
+    background:rgba(14,165,233,.2);
+
+    color:var(--info);
+
+}
+
+/* ---------- Robot Arm ---------- */
+
+.robot-arm{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:var(--shadow);
+
+    text-align:center;
+
+}
+
+.robot-joint{
+
+    width:22px;
+
+    height:22px;
+
+    border-radius:50%;
+
+    display:inline-block;
+
+    margin:8px;
+
+}
+
+.joint-good{
+
+    background:var(--success);
+
+    box-shadow:0 0 12px var(--success);
+
+}
+
+.joint-warning{
+
+    background:var(--warning);
+
+    box-shadow:0 0 12px var(--warning);
+
+}
+
+.joint-critical{
+
+    background:var(--danger);
+
+    box-shadow:0 0 12px var(--danger);
+
+}
+
+/* ---------- Tables ---------- */
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+th{
+
+    background:#1e293b;
+
+    color:white;
+
+    font-weight:700;
+
+    padding:14px;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+td{
+
+    padding:12px;
+
+    color:var(--text-light);
+
+    border-bottom:1px solid rgba(255,255,255,.05);
+
+}
+
+tr:hover{
+
+    background:#1f2937;
+
+}
+
+/* ---------- Streamlit Table ---------- */
+
+[data-testid="stTable"]{
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+}
+
+/* ---------- Download Button ---------- */
+
+.stDownloadButton>button{
+
+    width:100%;
+
+    background:var(--success);
+
+    color:white;
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:.75rem;
+
+    font-weight:700;
+
+    transition:.25s;
+
+}
+
+.stDownloadButton>button:hover{
+
+    background:#16a34a;
+
+    transform:translateY(-2px);
+
+}
+
+/* ---------- Progress ---------- */
+
+.stProgress>div>div{
+
+    background:var(--primary);
+
+}
+
+/* ---------- Expander ---------- */
+
+details{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+    padding:10px;
+
+}
+
+summary{
+
+    color:white;
+
+    font-weight:600;
+
+}
+
+/* ---------- Tabs ---------- */
+
+button[data-baseweb="tab"]{
+
+    color:white;
+
+    font-weight:600;
+
+}
+
+button[data-baseweb="tab"][aria-selected="true"]{
+
+    background:var(--primary);
+
+    border-radius:12px;
+
+}
+
+/* ---------- Footer ---------- */
+
+.footer{
+
+    margin-top:50px;
+
+    padding:20px;
+
+    text-align:center;
+
+    color:var(--text-muted);
+
+    border-top:1px solid var(--border);
+
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes fadeIn{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(10px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+.fade-in{
+
+    animation:fadeIn .5s ease;
+
+}
+
+@keyframes pulse{
+
+    0%{
+
+        transform:scale(1);
+
+    }
+
+    50%{
+
+        transform:scale(1.05);
+
+    }
+
+    100%{
+
+        transform:scale(1);
+
+    }
+
+}
+
+.pulse{
+
+    animation:pulse 2s infinite;
+
+}
+
+@keyframes glow{
+
+    0%{
+
+        box-shadow:0 0 8px rgba(37,99,235,.2);
+
+    }
+
+    50%{
+
+        box-shadow:0 0 18px rgba(37,99,235,.5);
+
+    }
+
+    100%{
+
+        box-shadow:0 0 8px rgba(37,99,235,.2);
+
+    }
+
+}
+
+.glow{
+
+    animation:glow 2.5s infinite;
+
+}
+
+/* ---------- Hover Utilities ---------- */
+
+.hover-lift{
+
+    transition:.25s;
+
+}
+
+.hover-lift:hover{
+
+    transform:translateY(-5px);
+
+}
+
+.hover-scale{
+
+    transition:.25s;
+
+}
+
+.hover-scale:hover{
+
+    transform:scale(1.02);
+
+}
+
+/* ---------- Card Grid ---------- */
+
+.card-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+
+    gap:20px;
+
+}
+
+/* ---------- Responsive ---------- */
+
+@media(max-width:1200px){
+
+    .main .block-container{
+
+        padding-left:1rem;
+
+        padding-right:1rem;
+
+    }
+
+}
+
+@media(max-width:992px){
+
+    .kpi-card,
+    .industrial-card,
+    .motor-card{
+
+        padding:18px;
+
+    }
+
+    h1{
+
+        font-size:1.8rem;
+
+    }
+
+}
+
+@media(max-width:768px){
+
+    .card-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    h1{
+
+        font-size:1.6rem;
+
+    }
+
+    .kpi-value,
+    .industrial-value,
+    .motor-health{
+
+        font-size:1.6rem;
+
+    }
+
+    .robot-status{
+
+        padding:18px;
+
+    }
+
+}
+
+@media(max-width:576px){
+
+    .main .block-container{
+
+        padding:.8rem;
+
+    }
+
+    .kpi-card,
+    .industrial-card,
+    .motor-card{
+
+        padding:15px;
+
+    }
+
+}
+
+/* ---------- Plotly Modebar ---------- */
+
+.modebar{
+
+    background:transparent !important;
+
+}
+
+.modebar-btn{
+
+    color:white !important;
+
+}
+
+/* ---------- Success / Warning / Error ---------- */
+
+.stSuccess{
+
+    border-radius:15px;
+
+}
+
+.stWarning{
+
+    border-radius:15px;
+
+}
+
+.stError{
+
+    border-radius:15px;
+
+}
+
+.stInfo{
+
+    border-radius:15px;
+
+}
+
+/* ---------- End ---------- */

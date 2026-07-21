@@ -15,6 +15,7 @@ Author : Ahad
 """
 
 import sqlite3
+import pandas as pd
 from config.settings import DATABASE_PATH
 
 
@@ -381,3 +382,314 @@ class RobotDatabase:
 
     def close(self):
         self.connection.close()
+
+
+    # --------------------------------------------------
+    # Execute Query
+    # --------------------------------------------------
+
+    def execute_query(self, query, params=()):
+
+        return pd.read_sql_query(
+            query,
+            self.connection,
+            params=params
+        )
+
+
+    # --------------------------------------------------
+    # Latest Overall Prediction
+    # --------------------------------------------------
+
+    def get_latest_overall_prediction(self):
+
+        query = """
+        SELECT *
+        FROM predictions
+        WHERE prediction_type='Overall'
+        ORDER BY id DESC
+        LIMIT 1
+        """
+
+        df = self.execute_query(query)
+
+        if df.empty:
+            return None
+
+        return df.iloc[0]
+
+
+    # --------------------------------------------------
+    # Latest Motor Predictions
+    # --------------------------------------------------
+
+    def get_latest_motor_predictions(self):
+
+        query = """
+        SELECT *
+        FROM predictions
+        WHERE prediction_type='Motor'
+        AND id IN
+        (
+            SELECT MAX(id)
+            FROM predictions
+            WHERE prediction_type='Motor'
+            GROUP BY motor
+        )
+        ORDER BY motor
+        """
+
+        return self.execute_query(query)
+
+
+    # --------------------------------------------------
+    # Recent Alerts
+    # --------------------------------------------------
+
+    def get_recent_alerts(self, limit=20):
+
+        query = """
+        SELECT *
+        FROM alerts
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        return self.execute_query(
+            query,
+            (limit,)
+        )
+
+
+    # --------------------------------------------------
+    # Current History
+    # --------------------------------------------------
+
+    def get_motor_current_history(
+            self,
+            motor,
+            limit=300
+    ):
+
+        query = f"""
+        SELECT
+            timestamp,
+            iqarm_{motor} AS current
+        FROM raw_data
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        df = self.execute_query(
+            query,
+            (limit,)
+        )
+
+        return df.iloc[::-1]
+
+
+    # --------------------------------------------------
+    # Torque History
+    # --------------------------------------------------
+
+    def get_motor_torque_history(
+            self,
+            motor,
+            limit=300
+    ):
+
+        query = f"""
+        SELECT
+            timestamp,
+            trqnm_{motor} AS torque
+        FROM raw_data
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        df = self.execute_query(
+            query,
+            (limit,)
+        )
+
+        return df.iloc[::-1]
+
+
+    # --------------------------------------------------
+    # Motor Health History
+    # --------------------------------------------------
+
+    def get_motor_health_history(
+            self,
+            motor_name,
+            limit=300
+    ):
+
+        query = """
+        SELECT
+            timestamp,
+            health,
+            status,
+            if_score,
+            ae_error,
+            is_anomaly
+        FROM predictions
+        WHERE prediction_type='Motor'
+        AND motor=?
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        df = self.execute_query(
+            query,
+            (motor_name, limit)
+        )
+
+        return df.iloc[::-1]
+
+
+    # --------------------------------------------------
+    # Overall Health History
+    # --------------------------------------------------
+
+    def get_overall_health_history(
+            self,
+            limit=300
+    ):
+
+        query = """
+        SELECT
+            timestamp,
+            health,
+            status,
+            if_score,
+            ae_error,
+            is_anomaly
+        FROM predictions
+        WHERE prediction_type='Overall'
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        df = self.execute_query(
+            query,
+            (limit,)
+        )
+
+        return df.iloc[::-1]
+
+
+    # --------------------------------------------------
+    # Robot Status
+    # --------------------------------------------------
+
+    def get_latest_robot_status(self):
+
+        overall = self.get_latest_overall_prediction()
+
+        if overall is None:
+
+            return {
+
+                "health": 0,
+
+                "status": "Offline",
+
+                "program": "-"
+
+            }
+
+        return {
+
+            "health": overall["health"],
+
+            "status": overall["status"],
+
+            "program": overall["program"]
+
+        }
+
+
+    # --------------------------------------------------
+    # Hourly Summary
+    # --------------------------------------------------
+
+    def get_hourly_summary(
+            self,
+            limit=24
+    ):
+
+        query = """
+        SELECT *
+        FROM hourly_summary
+        ORDER BY id DESC
+        LIMIT ?
+        """
+
+        df = self.execute_query(
+            query,
+            (limit,)
+        )
+
+        return df.iloc[::-1]
+
+
+    # --------------------------------------------------
+    # Dashboard Statistics
+    # --------------------------------------------------
+
+    def get_motor_statistics(
+            self,
+            motor,
+            limit=300
+    ):
+
+        current = self.get_motor_current_history(
+            motor,
+            limit
+        )
+
+        torque = self.get_motor_torque_history(
+            motor,
+            limit
+        )
+
+        if current.empty or torque.empty:
+
+            return None
+
+        stats = {
+
+            "current_avg":
+                current["current"].mean(),
+
+            "current_max":
+                current["current"].max(),
+
+            "current_min":
+                current["current"].min(),
+
+            "current_std":
+                current["current"].std(),
+
+            "current_rms":
+                (current["current"]**2).mean()**0.5,
+
+            "torque_avg":
+                torque["torque"].mean(),
+
+            "torque_max":
+                torque["torque"].max(),
+
+            "torque_min":
+                torque["torque"].min(),
+
+            "torque_std":
+                torque["torque"].std(),
+
+            "torque_rms":
+                (torque["torque"]**2).mean()**0.5
+
+        }
+
+        return stats

@@ -36,7 +36,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from database.database import RobotDatabase
 
-from preprocessing.preprocessing import DataPreprocessor
+from preprocessing.data_preprocessor import DataPreprocessor
 
 from preprocessing.encoder import ProgramEncoder
 

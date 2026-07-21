@@ -30,7 +30,7 @@ CSV_FOLDER = STORAGE_FOLDER / "csv"
 DATABASE_PATH = STORAGE_FOLDER / "database.db"
 
 # Machine Learning models
-MODEL_FOLDER = PROJECT_ROOT / "models"
+MODEL_FOLDER = PROJECT_ROOT / "storage" / "saved_models"
 
 # ==========================================================
 # ROBOT SETTINGS
@@ -61,8 +61,6 @@ TORQUE_PREFIX = "TRQNM"
 # ==========================================================
 # DATA COLLECTION SETTINGS
 # ==========================================================
-
-NUMBER_OF_MOTORS = 6
 
 READ_TIMEOUT = 2          # seconds
 
