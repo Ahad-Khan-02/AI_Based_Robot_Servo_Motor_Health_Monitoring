@@ -23,6 +23,7 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+import asyncio
 
 
 def launch_dashboard():
@@ -43,11 +44,10 @@ def launch_dashboard():
 
 
 def collect_live_data():
-    """Start live robot data collection."""
 
     from scripts.collect_data import main
 
-    main()
+    asyncio.run(main())
 
 
 def train_ai_models():

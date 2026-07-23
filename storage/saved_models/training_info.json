@@ -1,0 +1,14 @@
+{
+    "trained_at": "2026-07-23 15:44:18",
+    "python": "3.12.10",
+    "tensorflow": "2.21.0",
+    "sklearn": "1.9.0",
+    "summary": {
+        "Motor Samples": 330,
+        "Motor Features": 45,
+        "Motor Threshold": 0.482715,
+        "Overall Samples": 55,
+        "Overall Features": 43,
+        "Overall Threshold": 1.6393
+    }
+}

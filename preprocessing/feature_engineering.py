@@ -84,11 +84,11 @@ class FeatureEngineer:
         for motor_id in range(1, len(MOTOR_NAMES) + 1):
 
             current_matrix.append(
-                window_df[f"IQARM_{motor_id}"].values
+                window_df[f"{CURRENT_PREFIX}_{motor_id}"].values
             )
 
             torque_matrix.append(
-                window_df[f"TRQNM_{motor_id}"].values
+                window_df[f"{TORQUE_PREFIX}_{motor_id}"].values
             )
 
         current_matrix = np.concatenate(current_matrix)

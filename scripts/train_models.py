@@ -20,6 +20,10 @@ Author : Ahad
 import logging
 import sys
 from pathlib import Path
+import pandas as pd
+
+from preprocessing.sliding_window import SlidingWindow
+
 
 # ----------------------------------------------------------
 # Add project root to Python path
@@ -129,14 +133,34 @@ def main():
 
         engineer = FeatureEngineer()
 
-        motor_dataset, overall_dataset = (
+        window = SlidingWindow(window_size=20)
 
-            engineer.generate_features(
+        motor_frames = []
+        overall_frames = []
 
-                encoded_df
+        for _, row in encoded_df.iterrows():
 
-            )
+            window.add_sample(row.to_dict())
 
+            if not window.is_full():
+                continue
+
+            window_df = window.get_dataframe()
+
+            motor_df, overall_df = engineer.generate_features(window_df)
+
+            motor_frames.append(motor_df)
+
+            overall_frames.append(overall_df)
+
+        motor_dataset = pd.concat(
+            motor_frames,
+            ignore_index=True
+        )
+
+        overall_dataset = pd.concat(
+            overall_frames,
+            ignore_index=True
         )
 
         # --------------------------------------------------

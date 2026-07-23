@@ -1,0 +1,10 @@
+{
+    "R1_PG0": {
+        "samples": 24,
+        "trained": false
+    },
+    "R1_PG71": {
+        "samples": 50,
+        "trained": false
+    }
+}

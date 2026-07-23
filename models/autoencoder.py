@@ -293,3 +293,6 @@ class AutoencoderModel:
         wrapper.threshold = threshold
 
         return wrapper
+
+    def save(self, filepath):
+        self.model.save(filepath)

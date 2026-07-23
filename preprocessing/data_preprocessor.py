@@ -175,6 +175,83 @@ class DataPreprocessor:
 
         return df
 
+    def clean_program_names(self, df):
+        df["program"] = (
+            df["program"]
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+        return df
+
+
+    def remove_idle_robot_data(self, df):
+        """
+        Remove rows where every motor current is zero.
+        """
+
+        current_cols = [
+            f"iqarm_{i}"
+            for i in range(1, 7)
+        ]
+
+        before = len(df)
+
+        df = df[
+            ~(df[current_cols] == 0).all(axis=1)
+        ]
+
+        after = len(df)
+
+        logger.info(
+            f"Removed {before-after} idle robot rows."
+        )
+
+        return df
+
+
+    def validate_motor_ranges(self, df):
+        """
+        Remove impossible current/torque values.
+        """
+
+        current_cols = [
+            f"iqarm_{i}"
+            for i in range(1, 7)
+        ]
+
+        torque_cols = [
+            f"trqnm_{i}"
+            for i in range(1, 7)
+        ]
+
+        for column in current_cols:
+
+            df = df[
+                df[column].between(-100, 100)
+            ]
+
+        for column in torque_cols:
+
+            df = df[
+                df[column].between(-500, 500)
+            ]
+
+        logger.info(
+            "Motor range validation completed."
+        )
+
+        return df
+
+
+    def finalize(self, df):
+
+        df = df.sort_values("timestamp")
+
+        df = df.reset_index(drop=True)
+
+        return df
+
     # -----------------------------------------------------
     # Complete preprocessing pipeline
     # -----------------------------------------------------
@@ -192,15 +269,24 @@ class DataPreprocessor:
 
             df = dataframe.copy()
 
-        df = self.standardize_columns(df)
 
         df = self.convert_timestamp(df)
+
+        df = self.clean_program_names(df)
 
         df = self.remove_invalid_programs(df)
 
         df = self.handle_missing_values(df)
 
+        df = df.dropna()
+
         df = self.remove_duplicates(df)
+
+        df = self.remove_idle_robot_data(df)
+
+        df = self.validate_motor_ranges(df)
+
+        df = self.finalize(df)
 
         logger.info("Preprocessing completed successfully.")
 

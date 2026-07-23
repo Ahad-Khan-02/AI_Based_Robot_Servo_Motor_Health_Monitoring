@@ -40,9 +40,9 @@ pip install -r requirements.txt
 Set these values in the PowerShell terminal that will run the collector. Do not put real credentials in source code.
 
 ```powershell
-$env:ROBOT_IP="192.168.1.10"
+$env:ROBOT_IP="192.168.0.2"
 $env:ROBOT_PORT="23"
-$env:ROBOT_USERNAME="your_as_username"
+$env:ROBOT_USERNAME="as"
 $env:SAMPLING_INTERVAL="1"
 ```
 

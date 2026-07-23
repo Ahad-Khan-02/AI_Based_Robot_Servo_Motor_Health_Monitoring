@@ -56,8 +56,8 @@ MOTOR_NAMES = [
     "JT6",
 ]
 
-CURRENT_PREFIX = "IQARM"
-TORQUE_PREFIX = "TRQNM"
+CURRENT_PREFIX = "iqarm"
+TORQUE_PREFIX = "trqnm"
 
 # ==========================================================
 # DATA COLLECTION SETTINGS
