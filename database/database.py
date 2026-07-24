@@ -366,6 +366,114 @@ class RobotDatabase:
 
 
     # --------------------------------------------------
+    # Insert Hourly Summary
+    # --------------------------------------------------
+
+    def insert_hourly_summary(
+            self,
+            robot_id,
+            program,
+            motor,
+            hour_start,
+            hour_end,
+            average_current,
+            maximum_current,
+            average_torque,
+            maximum_torque,
+            anomaly_count,
+            average_health
+    ):
+
+        self.cursor.execute("""
+
+        INSERT INTO hourly_summary(
+
+            robot_id,
+
+            program,
+
+            motor,
+
+            hour_start,
+
+            hour_end,
+
+            average_current,
+
+            maximum_current,
+
+            average_torque,
+
+            maximum_torque,
+
+            anomaly_count,
+
+            average_health
+
+        )
+
+        VALUES(?,?,?,?,?,?,?,?,?,?,?)
+
+        """,
+
+        (
+
+            robot_id,
+
+            program,
+
+            motor,
+
+            hour_start,
+
+            hour_end,
+
+            average_current,
+
+            maximum_current,
+
+            average_torque,
+
+            maximum_torque,
+
+            anomaly_count,
+
+            average_health
+
+        ))
+
+    # --------------------------------------------------
+    # Hour Exists
+    # --------------------------------------------------
+
+    def hourly_summary_exists(
+            self,
+            motor,
+            hour_start
+    ):
+
+        query = """
+        SELECT COUNT(*) AS count
+        FROM hourly_summary
+        WHERE motor=?
+        AND hour_start=?
+        """
+
+        df = self.execute_query(
+
+            query,
+
+            (
+                motor,
+                hour_start
+            )
+
+        )
+
+        return df.iloc[0]["count"] > 0
+
+
+    # --------------------------------------------------
     # Get Recent Raw Data
     # --------------------------------------------------
 

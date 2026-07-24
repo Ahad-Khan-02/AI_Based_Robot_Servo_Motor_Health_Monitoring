@@ -737,6 +737,166 @@ class DashboardCharts:
 
 
     # ================================================
+    # Hourly Average Health
+    # ================================================
+
+    @staticmethod
+    def hourly_health(summary):
+
+        fig = go.Figure()
+
+        for motor in summary["motor"].unique():
+
+            motor_df = summary[
+                summary["motor"] == motor
+            ]
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=motor_df["hour_start"],
+
+                    y=motor_df["average_health"],
+
+                    mode="lines+markers",
+
+                    name=motor
+
+                )
+
+            )
+
+        fig.update_yaxes(range=[0,100])
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Hourly Average Health"
+
+        )
+
+
+    # ================================================
+    # Hourly Average Current
+    # ================================================
+
+    @staticmethod
+    def hourly_current(summary):
+
+        fig = go.Figure()
+
+        for motor in summary["motor"].unique():
+
+            motor_df = summary[
+                summary["motor"] == motor
+            ]
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=motor_df["hour_start"],
+
+                    y=motor_df["average_current"],
+
+                    mode="lines+markers",
+
+                    name=motor
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Hourly Average Current"
+
+        )
+
+
+    # ================================================
+    # Hourly Average Torque
+    # ================================================
+
+    @staticmethod
+    def hourly_torque(summary):
+
+        fig = go.Figure()
+
+        for motor in summary["motor"].unique():
+
+            motor_df = summary[
+                summary["motor"] == motor
+            ]
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=motor_df["hour_start"],
+
+                    y=motor_df["average_torque"],
+
+                    mode="lines+markers",
+
+                    name=motor
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Hourly Average Torque"
+
+        )
+
+
+    # ================================================
+    # Hourly Anomalies
+    # ================================================
+
+    @staticmethod
+    def hourly_anomalies(summary):
+
+        fig = go.Figure()
+
+        for motor in summary["motor"].unique():
+
+            motor_df = summary[
+                summary["motor"] == motor
+            ]
+
+            fig.add_trace(
+
+                go.Bar(
+
+                    x=motor_df["hour_start"],
+
+                    y=motor_df["anomaly_count"],
+
+                    name=motor
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Hourly Anomaly Count"
+
+        )
+
+
+    # ================================================
     # Close Figure Helper
     # ================================================
 

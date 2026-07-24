@@ -58,7 +58,7 @@ def show_trends():
 
 
 
-        # ---------------------------------------------
+    # ---------------------------------------------
     # Motor Health Trends
     # ---------------------------------------------
 
@@ -129,7 +129,7 @@ def show_trends():
     st.divider()
 
 
-        # ---------------------------------------------
+    # ---------------------------------------------
     # Current Trends
     # ---------------------------------------------
 
@@ -186,6 +186,92 @@ def show_trends():
     # ---------------------------------------------
 
     DashboardComponents.section_header(
+        "Hourly Average Health"
+    )
+
+    fig = DashboardCharts.line_chart(
+
+        dataframe=summary,
+
+        x="hour_start",
+
+        y="average_health",
+
+        title="Average Health"
+
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+    DashboardComponents.section_header(
+        "Hourly Average Current"
+    )
+
+    fig = DashboardCharts.line_chart(
+
+        dataframe=summary,
+
+        x="hour_start",
+
+        y="average_current",
+
+        title="Average Current"
+
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+    DashboardComponents.section_header(
+        "Hourly Average Torque"
+    )
+
+    fig = DashboardCharts.line_chart(
+
+        dataframe=summary,
+
+        x="hour_start",
+
+        y="average_torque",
+
+        title="Average Torque"
+
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+    DashboardComponents.section_header(
+        "Hourly Anomaly Count"
+    )
+
+    fig = DashboardCharts.bar_chart(
+
+        dataframe=summary,
+
+        x="hour_start",
+
+        y="anomaly_count",
+
+        title="Hourly Anomalies"
+
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+    DashboardComponents.section_header(
         "Hourly Robot Summary"
     )
 
@@ -198,6 +284,54 @@ def show_trends():
         )
 
     else:
+
+        DashboardComponents.section_header(
+            "Hourly Average Health"
+        )
+
+        st.plotly_chart(
+
+            DashboardCharts.hourly_health(summary),
+
+            use_container_width=True
+
+        )
+
+        DashboardComponents.section_header(
+            "Hourly Average Current"
+        )
+
+        st.plotly_chart(
+
+            DashboardCharts.hourly_current(summary),
+
+            use_container_width=True
+
+        )
+
+        DashboardComponents.section_header(
+            "Hourly Average Torque"
+        )
+
+        st.plotly_chart(
+
+            DashboardCharts.hourly_torque(summary),
+
+            use_container_width=True
+
+        )
+
+        DashboardComponents.section_header(
+            "Hourly Anomaly Count"
+        )
+
+        st.plotly_chart(
+
+            DashboardCharts.hourly_anomalies(summary),
+
+            use_container_width=True
+
+        )
 
         DashboardComponents.statistics_table(
             summary

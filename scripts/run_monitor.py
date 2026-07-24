@@ -32,6 +32,7 @@ from database.database import RobotDatabase
 from data.robot_collector import RobotCollector
 from models.prediction_engine import PredictionEngine
 from preprocessing.encoder import ProgramEncoder
+from analytics.summary_generator import SummaryGenerator
 
 
 # ==========================================================
@@ -60,6 +61,15 @@ class RobotMonitor:
         # -----------------------------------------
 
         self.database = RobotDatabase()
+
+        # -----------------------------------------
+        # Hourly Summary Generator
+        # -----------------------------------------
+
+        self.summary_generator = SummaryGenerator(
+            self.database
+        )
+        self.summary_generator.generate_latest_hour()
 
         # -----------------------------------------
         # Robot Collector
@@ -334,8 +344,19 @@ class RobotMonitor:
         # Commit everything together
         self.database.commit()
 
+        # Generate hourly summary if needed
+        try:
+
+            self.summary_generator.update_if_needed()
+
+        except Exception:
+
+            logger.exception(
+                "Hourly summary generation failed."
+            )
+
         return prediction
-    
+            
     # ======================================================
     # Reconnect Robot
     # ======================================================
