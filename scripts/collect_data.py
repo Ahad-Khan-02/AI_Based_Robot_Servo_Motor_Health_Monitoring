@@ -19,9 +19,11 @@ import logging
 from typing import Any
 
 from config.settings import (
+    CURRENT_PREFIX,
     LOOP_INTERVAL,
     ROBOT_ID,
     NUM_MOTORS,
+    TORQUE_PREFIX,
 )
 
 from data.robot_collector import RobotCollector
@@ -130,19 +132,21 @@ class DataCollector:
 
         for i in range(1, NUM_MOTORS + 1):
 
-            if f"IQARM_{i}" not in sample:
+            if f"{CURRENT_PREFIX}_{i}" not in sample:
 
                 logger.warning(
-                    "Missing IQARM_%s",
+                    "Missing %s_%s",
+                    CURRENT_PREFIX,
                     i
                 )
 
                 return False
 
-            if f"TRQNM_{i}" not in sample:
+            if f"{TORQUE_PREFIX}_{i}" not in sample:
 
                 logger.warning(
-                    "Missing TRQNM_%s",
+                    "Missing %s_%s",
+                    TORQUE_PREFIX,
                     i
                 )
 
@@ -160,7 +164,7 @@ class DataCollector:
 
         iqarm = [
 
-            sample[f"IQARM_{i}"]
+            sample[f"{CURRENT_PREFIX}_{i}"]
 
             for i in range(1, NUM_MOTORS + 1)
 
@@ -168,7 +172,7 @@ class DataCollector:
 
         trqnm = [
 
-            sample[f"TRQNM_{i}"]
+            sample[f"{TORQUE_PREFIX}_{i}"]
 
             for i in range(1, NUM_MOTORS + 1)
 

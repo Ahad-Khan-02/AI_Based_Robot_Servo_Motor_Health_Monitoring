@@ -45,25 +45,25 @@ def launch_dashboard():
 
 def collect_live_data():
 
-    from scripts.collect_data import main
+    from scripts.collect_data import main as collect_main
 
-    asyncio.run(main())
+    asyncio.run(collect_main())
 
 
 def train_ai_models():
     """Train Isolation Forest and Autoencoder."""
 
-    from scripts.train_models import main
+    from scripts.train_models import main as train_main
 
-    main()
+    train_main()
 
 
 def start_monitoring():
     """Run complete monitoring system."""
 
-    from scripts.run_monitor import main
+    from scripts.run_monitor import main as monitor_main
 
-    main()
+    asyncio.run(monitor_main())
 
 
 def main():
@@ -119,6 +119,6 @@ def main():
         parser.print_help()
 
 
-if __name__ == "__main__":
 
+if __name__ == "__main__":
     main()

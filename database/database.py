@@ -254,6 +254,8 @@ class RobotDatabase:
         is_anomaly
     ):
 
+        timestamp = timestamp.strftime("%Y-%m-%d %H:%M:%S")
+
         self.cursor.execute("""
 
         INSERT INTO predictions(
@@ -492,7 +494,20 @@ class RobotDatabase:
         )
 
         return df.iloc[::-1].reset_index(drop=True)
-    
+
+
+
+    def get_all_raw_data(self):
+
+        query = """
+        SELECT *
+        FROM raw_data
+        ORDER BY id ASC
+        """
+
+        return self.execute_query(query)
+
+
     def commit(self):
         self.connection.commit()    
 

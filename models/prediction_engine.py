@@ -9,6 +9,7 @@ waveform-based anomaly detection.
 """
 
 import logging
+from pyexpat import features
 import numpy as np
 import pandas as pd
 
@@ -105,7 +106,7 @@ class PredictionEngine:
         drop_columns = [
             "timestamp",
             "program",
-            "motor"
+            "motor_name"
         ]
 
         X = X.drop(

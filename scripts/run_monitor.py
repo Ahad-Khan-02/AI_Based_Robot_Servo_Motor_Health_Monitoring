@@ -33,6 +33,8 @@ from data.robot_collector import RobotCollector
 from models.prediction_engine import PredictionEngine
 from preprocessing.encoder import ProgramEncoder
 from analytics.summary_generator import SummaryGenerator
+from config.settings import CURRENT_PREFIX,TORQUE_PREFIX
+
 
 
 # ==========================================================
@@ -194,12 +196,12 @@ class RobotMonitor:
         """
 
         iqarm = [
-            sample[f"IQARM_{i}"]
+            sample[f"{CURRENT_PREFIX}_{i}"]
             for i in range(1, NUM_MOTORS + 1)
         ]
 
         trqnm = [
-            sample[f"TRQNM_{i}"]
+            sample[f"{TORQUE_PREFIX}_{i}"]
             for i in range(1, NUM_MOTORS + 1)
         ]
 

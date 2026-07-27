@@ -87,7 +87,7 @@ def main():
 
         logger.info("Loading raw data...")
 
-        raw_df = db.get_latest_raw_data()
+        raw_df = db.get_all_raw_data()
 
         if raw_df.empty:
 
@@ -198,6 +198,11 @@ def main():
             db.close()
 
         logger.info("Database connection closed.")
+        logger.info(f"Raw Samples              : {len(raw_df)}")
+        logger.info(f"Clean Samples            : {len(clean_df)}")
+        logger.info(f"Sliding Windows          : {len(clean_df) - 20 + 1}")
+        logger.info(f"Motor Feature Rows       : {len(motor_dataset)}")
+        logger.info(f"Overall Feature Rows     : {len(overall_dataset)}")
 
 
 # ==========================================================
