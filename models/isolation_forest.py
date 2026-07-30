@@ -6,19 +6,21 @@ from sklearn.ensemble import IsolationForest
 import numpy as np
 from models.prediction_result import PredictionResult
 import numpy as np
+from config.settings import ISOLATION_FOREST_TREES, ISOLATION_FOREST_CONTAMINATION, RANDOM_STATE
 
 
 class IsolationForestModel:
 
     def __init__(
         self,
-        contamination=0.01,
-        random_state=42
+        contamination=ISOLATION_FOREST_CONTAMINATION,
+        random_state=RANDOM_STATE
     ):
 
         self.model = IsolationForest(
             contamination=contamination,
-            random_state=random_state
+            random_state=random_state,
+            n_estimators=ISOLATION_FOREST_TREES,
         )
 
     @classmethod

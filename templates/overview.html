@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <div class="eyebrow">Live Overview</div>
+    <h1>Robot status and motor health at a glance</h1>
+    <p class="hero-copy">Current health, motor anomalies, alerts, and the latest program snapshot from the robot database.</p>
+  </div>
+  <div class="hero-status {{ overall.status | status_class }}">
+    <span class="status-label">Robot Status</span>
+    <strong>{{ overall.status }}</strong>
+    <small>{{ overall.program }}</small>
+  </div>
+</section>
+
+<section class="metric-grid">
+  <div class="metric-card">
+    <span>Overall Health</span>
+    <strong>{{ kpis.overall_health | percentage(1) }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Healthy Motors</span>
+    <strong>{{ kpis.healthy }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Warning Motors</span>
+    <strong>{{ kpis.warning }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Critical Motors</span>
+    <strong>{{ kpis.critical }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Recent Alerts</span>
+    <strong>{{ kpis.alerts }}</strong>
+  </div>
+</section>
+
+<section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Overall Health</h2>
+      <span class="muted">Latest robot prediction</span>
+    </div>
+    <div class="chart-frame">{{ overall_chart | safe }}</div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Motor Heatmap</h2>
+      <span class="muted">Current health by motor</span>
+    </div>
+    {% if motor_heatmap %}
+      <div class="chart-frame">{{ motor_heatmap | safe }}</div>
+    {% else %}
+      <div class="empty-state">No motor prediction data available yet.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Robot Arm Status</h2>
+    <span class="muted">JT1 to JT6 live state</span>
+  </div>
+  <div class="arm-strip">
+    {% for motor, color in arm_items %}
+      <div class="arm-chip" style="border-color: {{ color }};">
+        <span class="arm-dot" style="background: {{ color }};"></span>
+        {{ motor }}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Motor Overview</h2>
+    <span class="muted">Open a motor for detailed analysis</span>
+  </div>
+  <div class="motor-grid">
+    {% for motor in motors %}
+      <a class="motor-card {{ motor.status | status_class }}" href="{{ motor.link }}">
+        <div class="motor-card-top">
+          <strong>{{ motor.motor }}</strong>
+          <span class="pill">{{ motor.status }}</span>
+        </div>
+        <div class="motor-health">{{ motor.health | percentage(1) }}</div>
+        <div class="motor-meta">Current {{ motor.current | number(2) }} A</div>
+        <div class="motor-meta">Torque {{ motor.torque | number(2) }}</div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent Alerts</h2>
+    <span class="muted">Latest events from the alert log</span>
+  </div>
+  {% if alerts %}
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle dashboard-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Motor</th>
+            <th>Severity</th>
+            <th>Message</th>
+            <th>Ack</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+            <tr>
+              <td>{{ alert.timestamp }}</td>
+              <td>{{ alert.motor }}</td>
+              <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
+              <td>{{ alert.message }}</td>
+              <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No alerts recorded.</div>
+  {% endif %}
+</section>
+{% endblock %}

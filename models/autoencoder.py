@@ -15,6 +15,7 @@ from tensorflow.keras.layers import Input
 from tensorflow.keras.layers import Dense
 from tensorflow.keras.callbacks import EarlyStopping
 
+from config.settings import AE_BATCH_SIZE, AE_EPOCHS, AE_PATIENCE, AE_THRESHOLD_PERCENTILE, AE_VALIDATION_SPLIT
 from models.prediction_result import PredictionResult
 
 
@@ -80,11 +81,11 @@ class AutoencoderModel:
 
         X,
 
-        epochs=50,
+        epochs=AE_EPOCHS,
 
-        batch_size=32,
+        batch_size=AE_BATCH_SIZE,
 
-        validation_split=0.2
+        validation_split=AE_VALIDATION_SPLIT    
 
     ):
 
@@ -92,7 +93,7 @@ class AutoencoderModel:
 
             monitor="val_loss",
 
-            patience=8,
+            patience=AE_PATIENCE,
 
             restore_best_weights=True
 
@@ -170,7 +171,7 @@ class AutoencoderModel:
 
         X,
 
-        percentile=95
+        percentile=AE_THRESHOLD_PERCENTILE
 
     ):
 

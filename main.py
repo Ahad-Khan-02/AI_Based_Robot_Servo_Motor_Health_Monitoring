@@ -20,27 +20,19 @@ Usage:
 """
 
 import argparse
-import subprocess
-import sys
-from pathlib import Path
+import os
 import asyncio
 
 
 def launch_dashboard():
-    """Launch Streamlit dashboard."""
+    """Launch Flask dashboard."""
 
-    dashboard_path = Path(__file__).parent / "app.py"
+    from flask_dashboard import app as flask_app
 
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "streamlit",
-            "run",
-            str(dashboard_path)
-        ],
-        check=True
-    )
+    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+
+    flask_app.run(host=host, port=port, debug=False, use_reloader=False)
 
 
 def collect_live_data():

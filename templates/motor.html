@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <div class="eyebrow">Motor Analysis</div>
+    <h1>{{ motor }} health and waveform detail</h1>
+    <p class="hero-copy">Detailed current, torque, AI score, and maintenance guidance for the selected motor.</p>
+  </div>
+  <form class="motor-picker" method="get" action="{{ url_for('motor_analysis', motor=motor) }}">
+    <label for="motor">Switch motor</label>
+    <div class="picker-row">
+      <select id="motor" name="motor" onchange="window.location.href = '/motor/' + this.value">
+        {% for option in motor_options %}
+          <option value="{{ option }}" {% if option == motor %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+</section>
+
+<div class="chip-row">
+  {% for option in motor_options %}
+    <a class="chip {{ 'chip-active' if option == motor else '' }}" href="{{ url_for('motor_analysis', motor=option) }}">{{ option }}</a>
+  {% endfor %}
+</div>
+
+{% if performance %}
+  <section class="metric-grid four-up">
+    <div class="metric-card">
+      <span>Health</span>
+      <strong>{{ performance.health | percentage(1) }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Status</span>
+      <strong>{{ performance.status }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Isolation Forest</span>
+      <strong>{{ performance.if_score | number(4) }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Autoencoder</span>
+      <strong>{{ performance.ae_error | number(6) }}</strong>
+    </div>
+  </section>
+
+  <section class="chart-grid two-up">
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Current Waveform</h2>
+        <span class="muted">Current with moving average</span>
+      </div>
+      {% if current_chart %}
+        <div class="chart-frame">{{ current_chart | safe }}</div>
+      {% else %}
+        <div class="empty-state">No current samples available.</div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Torque Waveform</h2>
+        <span class="muted">Torque with moving average</span>
+      </div>
+      {% if torque_chart %}
+        <div class="chart-frame">{{ torque_chart | safe }}</div>
+      {% else %}
+        <div class="empty-state">No torque samples available.</div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="chart-grid two-up">
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Health Trend</h2>
+        <span class="muted">Motor prediction history</span>
+      </div>
+      {% if health_chart %}
+        <div class="chart-frame">{{ health_chart | safe }}</div>
+      {% else %}
+        <div class="empty-state">No health trend available.</div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2>AI Score Trend</h2>
+        <span class="muted">Isolation Forest and autoencoder signals</span>
+      </div>
+      {% if ai_score_chart %}
+        <div class="chart-frame">{{ ai_score_chart | safe }}</div>
+      {% else %}
+        <div class="empty-state">No AI score history available.</div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Signal Statistics</h2>
+      <span class="muted">Current and torque summary values</span>
+    </div>
+    <div class="stats-grid">
+      <div>
+        <h3>Current</h3>
+        <table class="table table-dark table-striped dashboard-table">
+          <tbody>
+            {% for key, value in current_stats.items() %}
+              <tr><td>{{ key.replace('_', ' ').title() }}</td><td>{{ value | number(4) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Torque</h3>
+        <table class="table table-dark table-striped dashboard-table">
+          <tbody>
+            {% for key, value in torque_stats.items() %}
+              <tr><td>{{ key.replace('_', ' ').title() }}</td><td>{{ value | number(4) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel {{ recommendation.class }}">
+    <div class="panel-head">
+      <h2>Maintenance Recommendation</h2>
+      <span class="muted">Based on {{ motor }} health</span>
+    </div>
+    <p class="recommendation-copy">{{ recommendation.message }}</p>
+    <ul class="recommendation-list">
+      {% for item in recommendation.items %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Alert History</h2>
+      <span class="muted">Latest alerts for {{ motor }}</span>
+    </div>
+    {% if alerts %}
+      <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle dashboard-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Severity</th>
+              <th>Message</th>
+              <th>Ack</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alert in alerts %}
+              <tr>
+                <td>{{ alert.timestamp }}</td>
+                <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
+                <td>{{ alert.message }}</td>
+                <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No alerts recorded for this motor.</div>
+    {% endif %}
+  </section>
+{% else %}
+  <section class="panel">
+    <div class="empty-state">Motor data is unavailable.</div>
+  </section>
+{% endif %}
+{% endblock %}

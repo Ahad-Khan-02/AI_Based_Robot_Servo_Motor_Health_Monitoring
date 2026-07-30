@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <div class="eyebrow">Trend Analysis</div>
+    <h1>System trends and hourly summaries</h1>
+    <p class="hero-copy">Track robot-wide behavior, selected motor trends, and hourly aggregated health signals.</p>
+  </div>
+  <form class="motor-picker" method="get" action="{{ url_for('trends') }}">
+    <label for="motor">Selected motor</label>
+    <select id="motor" name="motor" onchange="this.form.submit()">
+      {% for option in motor_options %}
+        <option value="{{ option }}" {% if option == selected_motor %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</section>
+
+<div class="chip-row">
+  {% for option in motor_options %}
+    <a class="chip {{ 'chip-active' if option == selected_motor else '' }}" href="{{ url_for('trends', motor=option) }}">{{ option }}</a>
+  {% endfor %}
+</div>
+
+<section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Overall Health Trend</h2>
+      <span class="muted">Robot-level prediction history</span>
+    </div>
+    {% if overall_chart %}
+      <div class="chart-frame">{{ overall_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No overall history available.</div>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Motor Health Heatmap</h2>
+      <span class="muted">Current state for all motors</span>
+    </div>
+    {% if heatmap_chart %}
+      <div class="chart-frame">{{ heatmap_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No motor summary data available.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>{{ selected_motor }} Health Trend</h2>
+      <span class="muted">Selected motor prediction history</span>
+    </div>
+    {% if motor_history_chart %}
+      <div class="chart-frame">{{ motor_history_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No motor history available.</div>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>{{ selected_motor }} Current / Torque</h2>
+      <span class="muted">Live waveform trend data</span>
+    </div>
+    {% if current_chart %}
+      <div class="chart-frame">{{ current_chart | safe }}</div>
+    {% endif %}
+    {% if torque_chart %}
+      <div class="chart-frame mt-3">{{ torque_chart | safe }}</div>
+    {% endif %}
+    {% if not current_chart and not torque_chart %}
+      <div class="empty-state">No waveform history available.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Hourly Health</h2>
+      <span class="muted">Aggregated by hour and motor</span>
+    </div>
+    {% if hourly_health_chart %}
+      <div class="chart-frame">{{ hourly_health_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No hourly summary available.</div>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Hourly Current</h2>
+      <span class="muted">Aggregated by hour and motor</span>
+    </div>
+    {% if hourly_current_chart %}
+      <div class="chart-frame">{{ hourly_current_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No hourly summary available.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Hourly Torque</h2>
+      <span class="muted">Aggregated by hour and motor</span>
+    </div>
+    {% if hourly_torque_chart %}
+      <div class="chart-frame">{{ hourly_torque_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No hourly summary available.</div>
+    {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Hourly Anomalies</h2>
+      <span class="muted">Count of anomalies by hour and motor</span>
+    </div>
+    {% if hourly_anomaly_chart %}
+      <div class="chart-frame">{{ hourly_anomaly_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No hourly summary available.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Hourly Summary Table</h2>
+    <span class="muted">Raw aggregated records</span>
+  </div>
+  {% if hourly_summary %}
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle dashboard-table">
+        <thead>
+          <tr>
+            <th>Hour Start</th>
+            <th>Motor</th>
+            <th>Average Current</th>
+            <th>Average Torque</th>
+            <th>Average Health</th>
+            <th>Anomalies</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in hourly_summary %}
+            <tr>
+              <td>{{ row.hour_start }}</td>
+              <td>{{ row.motor }}</td>
+              <td>{{ row.average_current | number(2) }}</td>
+              <td>{{ row.average_torque | number(2) }}</td>
+              <td>{{ row.average_health | number(2) }}</td>
+              <td>{{ row.anomaly_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No hourly summary available.</div>
+  {% endif %}
+</section>
+
+<section class="metric-grid three-up">
+  <div class="metric-card">
+    <span>Healthy Motors</span>
+    <strong>{{ kpis.healthy }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Warning Motors</span>
+    <strong>{{ kpis.warning }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Critical Motors</span>
+    <strong>{{ kpis.critical }}</strong>
+  </div>
+</section>
+{% endblock %}

@@ -11,7 +11,9 @@ Timestamp, IQARM_1 ... IQARM_6, TRQNM_1 ... TRQNM_6
 ## Project structure
 
 ```text
-app/                         Streamlit dashboard and pages
+flask_dashboard.py           Flask dashboard app
+templates/                   Flask dashboard templates
+static/                      Dashboard styling
 data/raw/                    Live CSV backup: robot_sensor_data.csv
 data/processed/              Generated engineered_features.csv
 data/database/robot_health.db SQLite database
@@ -34,6 +36,8 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+The dashboard web app now runs on Flask, so `pip install -r requirements.txt` includes Flask along with the existing analytics dependencies.
 
 ## Configure the robot connection
 
@@ -89,8 +93,10 @@ Use the collector to populate the database with live readings before training.
 python main.py --dashboard
 ```
 
-The dashboard includes the main live overview plus EDA, motor analytics, predictions, alerts, settings, and model-evaluation pages.
-Each JT motor also has a Green/Yellow/Red live status light based on how unusual its latest current and torque are compared with recent readings.
+The dashboard includes the main live overview plus motor analytics, trends, and alerts.
+Open it from another device on the same network with `http://<your-pc-ip>:5000`.
+
+If Windows Firewall blocks access, allow inbound traffic on port `5000` for the host machine.
 
 ## Database tables
 

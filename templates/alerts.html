@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <div class="eyebrow">Alerts</div>
+    <h1>Critical, warning, and informational events</h1>
+    <p class="hero-copy">Review the latest alert history and the current severity distribution.</p>
+  </div>
+  <div class="hero-status">
+    <span class="status-label">Alert levels</span>
+    <strong>{{ summary.HIGH + summary.MEDIUM + summary.LOW }}</strong>
+    <small>recent records</small>
+  </div>
+</section>
+
+<section class="metric-grid three-up">
+  <div class="metric-card">
+    <span>High</span>
+    <strong>{{ summary.HIGH }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Medium</span>
+    <strong>{{ summary.MEDIUM }}</strong>
+  </div>
+  <div class="metric-card">
+    <span>Low</span>
+    <strong>{{ summary.LOW }}</strong>
+  </div>
+</section>
+
+<section class="chart-grid one-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Alert Distribution</h2>
+      <span class="muted">Severity breakdown</span>
+    </div>
+    <div class="chart-frame">{{ alert_chart | safe }}</div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent Alerts</h2>
+    <span class="muted">Latest alert log entries</span>
+  </div>
+  {% if alerts %}
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle dashboard-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Motor</th>
+            <th>Severity</th>
+            <th>Message</th>
+            <th>Ack</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+            <tr>
+              <td>{{ alert.timestamp }}</td>
+              <td>{{ alert.motor }}</td>
+              <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
+              <td>{{ alert.message }}</td>
+              <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No alerts available.</div>
+  {% endif %}
+</section>
+{% endblock %}
