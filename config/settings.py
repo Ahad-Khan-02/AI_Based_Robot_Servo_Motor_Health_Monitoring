@@ -127,4 +127,4 @@ STORAGE_FOLDER.mkdir(parents=True, exist_ok=True)
 # Minimum samples required before a newly discovered
 # program is considered ready for model retraining.
 
-MIN_PROGRAM_SAMPLES = 1000
+MIN_PROGRAM_SAMPLES = 300
