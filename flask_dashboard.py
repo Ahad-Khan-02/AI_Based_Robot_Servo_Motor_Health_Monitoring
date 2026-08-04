@@ -158,6 +158,8 @@ def build_motor_cards(cards: list[dict]) -> list[dict]:
         prepared_cards.append(
             {
                 **card,
+                "current": card.get("current", 0),
+                "torque": card.get("torque", 0),
                 "link": url_for("motor_analysis", motor=motor),
             }
         )

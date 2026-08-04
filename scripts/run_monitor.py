@@ -178,6 +178,10 @@ class RobotMonitor:
 
         sample = await self.collector.get_sample()
 
+        sample["program"] = self.encoder.normalize_program(
+            sample["program"]
+        )
+
         sample["program_encoded"] = self.encoder.encode(
             sample["program"]
         )

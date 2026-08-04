@@ -42,12 +42,75 @@ class ProgramEncoder:
         self.metadata_path = MODEL_FOLDER / "program_metadata.json"
 
     # --------------------------------------------------
+    # Normalize Program Name
+    # --------------------------------------------------
+
+    @staticmethod
+    def normalize_program(program):
+
+        if program is None:
+
+            return "UNKNOWN"
+
+        return str(program).strip().upper()
+
+    # --------------------------------------------------
+    # Merge Loaded State
+    # --------------------------------------------------
+
+    def _merge_mapping(self, mapping):
+
+        merged = {}
+
+        for program, index in mapping.items():
+
+            normalized = self.normalize_program(program)
+
+            if normalized not in merged:
+
+                merged[normalized] = index
+
+        return merged
+
+    def _merge_metadata(self, metadata):
+
+        merged = {}
+
+        for program, info in metadata.items():
+
+            normalized = self.normalize_program(program)
+
+            if normalized not in merged:
+
+                merged[normalized] = {
+                    "samples": int(info.get("samples", 0)),
+                    "trained": bool(info.get("trained", False))
+                }
+
+            else:
+
+                merged[normalized]["samples"] += int(info.get("samples", 0))
+
+                merged[normalized]["trained"] = (
+                    merged[normalized]["trained"]
+                    or
+                    bool(info.get("trained", False))
+                )
+
+        return merged
+
+    # --------------------------------------------------
     # Build Initial Encoder
     # --------------------------------------------------
 
     def fit(self, programs):
 
-        unique = sorted(set(programs))
+        normalized_programs = [
+            self.normalize_program(program)
+            for program in programs
+        ]
+
+        unique = sorted(set(normalized_programs))
 
         self.mapping = {}
 
@@ -57,7 +120,7 @@ class ProgramEncoder:
 
             self.mapping[program] = index
 
-            sample_count = int((programs == program).sum())
+            sample_count = normalized_programs.count(program)
 
             self.metadata[program] = {
                 "samples": sample_count,
@@ -77,6 +140,8 @@ class ProgramEncoder:
 
     def encode(self, program):
 
+        program = self.normalize_program(program)
+
         if program not in self.mapping:
 
             self.add_program(program)
@@ -95,9 +160,13 @@ class ProgramEncoder:
 
         for program in df["program"]:
 
-            encoded.append(self.encode(program))
+            normalized = self.normalize_program(program)
 
-            self.update_sample_count(program)
+            encoded.append(self.encode(normalized))
+
+            self.update_sample_count(normalized)
+
+        df["program"] = df["program"].map(self.normalize_program)
 
         df["program_encoded"] = encoded
 
@@ -124,6 +193,8 @@ class ProgramEncoder:
     # --------------------------------------------------
 
     def add_program(self, program):
+
+        program = self.normalize_program(program)
 
         if program in self.mapping:
 
@@ -155,6 +226,8 @@ class ProgramEncoder:
 
     def update_sample_count(self, program):
 
+        program = self.normalize_program(program)
+
         if program not in self.metadata:
 
             return
@@ -185,19 +258,27 @@ class ProgramEncoder:
 
             )
 
+            self.metadata[program]["trained"] = True
+
+            self.save()
+
     # --------------------------------------------------
     # Check Training Status
     # --------------------------------------------------
 
     def is_trained(self, program):
 
-        return self.metadata[program]["trained"]
+        program = self.normalize_program(program)
+
+        return self.metadata.get(program, {}).get("trained", False)
 
     # --------------------------------------------------
     # Mark Program as Trained
     # --------------------------------------------------
 
     def mark_as_trained(self, program):
+
+        program = self.normalize_program(program)
 
         if program in self.metadata:
 
@@ -243,17 +324,19 @@ class ProgramEncoder:
 
         with open(self.encoder_path) as f:
 
-            self.mapping = json.load(f)
+            self.mapping = self._merge_mapping(json.load(f))
 
         with open(self.metadata_path) as f:
 
-            self.metadata = json.load(f)
+            self.metadata = self._merge_metadata(json.load(f))
 
     # --------------------------------------------------
     # Program Information
     # --------------------------------------------------
 
     def get_program_info(self, program):
+
+        program = self.normalize_program(program)
 
         return self.metadata.get(program, None)
 

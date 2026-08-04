@@ -162,6 +162,8 @@ class DataCollector:
         Save a validated robot sample into SQLite.
         """
 
+        sample["program"] = str(sample["program"]).strip().upper()
+
         iqarm = [
 
             sample[f"{CURRENT_PREFIX}_{i}"]

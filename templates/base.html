@@ -21,7 +21,7 @@
         <a class="nav-link {{ 'active' if request.endpoint == 'overview' else '' }}" href="{{ url_for('overview') }}">Overview</a>
         <a class="nav-link {{ 'active' if request.endpoint == 'trends' else '' }}" href="{{ url_for('trends') }}">Trends</a>
         <a class="nav-link {{ 'active' if request.endpoint == 'alerts' else '' }}" href="{{ url_for('alerts') }}">Alerts</a>
-        <a class="nav-link {{ 'active' if request.endpoint == 'motor_analysis' else '' }}" href="{{ url_for('motor_analysis', motor='JT1') }}">Motor JT1</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'motor_analysis' else '' }}" href="{{ url_for('motor_analysis', motor='JT1') }}">Motor Analysis</a>
       </nav>
 
       <div class="side-foot">

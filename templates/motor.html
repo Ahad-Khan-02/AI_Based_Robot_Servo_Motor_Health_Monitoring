@@ -132,7 +132,7 @@
     </div>
     <p class="recommendation-copy">{{ recommendation.message }}</p>
     <ul class="recommendation-list">
-      {% for item in recommendation.items %}
+      {% for item in recommendation["items"] %}
         <li>{{ item }}</li>
       {% endfor %}
     </ul>

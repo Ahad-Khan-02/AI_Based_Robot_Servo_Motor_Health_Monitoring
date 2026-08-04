@@ -30,12 +30,22 @@ def show_motor_analysis(motor):
 
         return
 
+    try:
+
+        motor_no = query.motor_number(motor)
+
+    except ValueError:
+
+        st.error(f"Invalid motor label: {motor}")
+
+        return
+
     current_chart = query.get_current_chart_data(
-        int(motor[1])
+        motor_no
     )
 
     torque_chart = query.get_torque_chart_data(
-        int(motor[1])
+        motor_no
     )
 
     health_chart = query.get_health_chart_data(

@@ -86,8 +86,8 @@
           <span class="pill">{{ motor.status }}</span>
         </div>
         <div class="motor-health">{{ motor.health | percentage(1) }}</div>
-        <div class="motor-meta">Current {{ motor.current | number(2) }} A</div>
-        <div class="motor-meta">Torque {{ motor.torque | number(2) }}</div>
+        <div class="motor-meta">Current {{ motor.current | default(0) | number(2) }} A</div>
+        <div class="motor-meta">Torque {{ motor.torque | default(0) | number(2) }}</div>
       </a>
     {% endfor %}
   </div>

@@ -24,6 +24,7 @@ Author : Ahad
 
 import pandas as pd
 import numpy as np
+import re
 
 from database.database import RobotDatabase
 
@@ -40,6 +41,21 @@ class DashboardQueries:
     def __init__(self):
 
         self.db = RobotDatabase()
+
+    @staticmethod
+    def motor_number(motor):
+
+        if isinstance(motor, int):
+
+            return motor
+
+        match = re.search(r"(\d+)", str(motor))
+
+        if not match:
+
+            raise ValueError(f"Invalid motor label: {motor}")
+
+        return int(match.group(1))
 
     # ==================================================
     # Robot Status
@@ -427,6 +443,14 @@ class DashboardQueries:
         motor
     ):
 
+        try:
+
+            motor_no = self.motor_number(motor)
+
+        except ValueError:
+
+            return None
+
         prediction = self.get_motor_predictions()
 
         row = prediction[
@@ -443,13 +467,13 @@ class DashboardQueries:
 
         current = self.get_current_summary(
 
-            int(motor[1])
+            motor_no
 
         )
 
         torque = self.get_torque_summary(
 
-            int(motor[1])
+            motor_no
 
         )
 
@@ -695,7 +719,13 @@ class DashboardQueries:
 
         for _, row in motors.iterrows():
 
-            motor_no = int(row["motor"][1:])
+            try:
+
+                motor_no = self.motor_number(row["motor"])
+
+            except ValueError:
+
+                continue
 
             current = self.get_current_summary(
                 motor_no
