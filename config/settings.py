@@ -80,17 +80,23 @@ WINDOW_SIZE = 20
 
 # Isolation Forest
 
-ISOLATION_FOREST_CONTAMINATION = 0.05
+ISOLATION_FOREST_CONTAMINATION = 0.01
 
 ISOLATION_FOREST_TREES = 200
 
 RANDOM_STATE = 42
 
 IF_CONTAMINATION = ISOLATION_FOREST_CONTAMINATION
+
+
+# Autoencoder
+AE_LEARNING_RATE = 0.001
 AE_EPOCHS = 50
 AE_BATCH_SIZE = 32
 AE_VALIDATION_SPLIT = 0.2
 AE_THRESHOLD_PERCENTILE = 95
+AE_PATIENCE = 8
+
 
 # ==========================================================
 # HOURLY SUMMARY
@@ -121,4 +127,4 @@ STORAGE_FOLDER.mkdir(parents=True, exist_ok=True)
 # Minimum samples required before a newly discovered
 # program is considered ready for model retraining.
 
-MIN_PROGRAM_SAMPLES = 1000
+MIN_PROGRAM_SAMPLES = 300

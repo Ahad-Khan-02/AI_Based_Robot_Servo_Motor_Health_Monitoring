@@ -185,6 +185,8 @@ def show_trends():
     # Hourly Summary
     # ---------------------------------------------
 
+    summary = query.get_hourly_summary()
+
     DashboardComponents.section_header(
         "Hourly Average Health"
     )
@@ -274,8 +276,6 @@ def show_trends():
     DashboardComponents.section_header(
         "Hourly Robot Summary"
     )
-
-    summary = query.get_hourly_summary()
 
     if summary.empty:
 

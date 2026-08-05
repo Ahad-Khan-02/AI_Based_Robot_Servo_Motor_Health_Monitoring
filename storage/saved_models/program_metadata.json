@@ -1,25 +1,25 @@
 {
     "R1_PG0": {
-        "samples": 762,
-        "trained": false
+        "samples": 787,
+        "trained": true
     },
     "R1_PG70": {
-        "samples": 401,
-        "trained": false
+        "samples": 443,
+        "trained": true
     },
     "R1_PG71": {
-        "samples": 542,
-        "trained": false
+        "samples": 551,
+        "trained": true
     },
     "R1_PG98": {
         "samples": 7,
         "trained": false
     },
-    "r1_pg0": {
+    "r1_pg71": {
         "samples": 0,
         "trained": false
     },
-    "r1_pg70": {
+    "r1_pg0": {
         "samples": 0,
         "trained": false
     }

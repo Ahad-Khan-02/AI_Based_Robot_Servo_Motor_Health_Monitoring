@@ -703,6 +703,156 @@ class DashboardCharts:
 
 
     # ================================================
+    # Multi Motor Current
+    # ================================================
+
+    @staticmethod
+    def multi_motor_current(motor_data):
+
+        fig = go.Figure()
+
+        for motor, df in motor_data.items():
+
+            if df is None or df.empty:
+
+                continue
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=df["timestamp"],
+
+                    y=df["current"],
+
+                    mode="lines",
+
+                    name=motor
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Current Trends"
+
+        )
+
+
+    # ================================================
+    # Multi Motor Torque
+    # ================================================
+
+    @staticmethod
+    def multi_motor_torque(motor_data):
+
+        fig = go.Figure()
+
+        for motor, df in motor_data.items():
+
+            if df is None or df.empty:
+
+                continue
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=df["timestamp"],
+
+                    y=df["torque"],
+
+                    mode="lines",
+
+                    name=motor
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            "Torque Trends"
+
+        )
+
+
+    # ================================================
+    # Generic Line Chart
+    # ================================================
+
+    @staticmethod
+    def line_chart(dataframe, x, y, title):
+
+        fig = go.Figure()
+
+        if dataframe is not None and not dataframe.empty:
+
+            fig.add_trace(
+
+                go.Scatter(
+
+                    x=dataframe[x],
+
+                    y=dataframe[y],
+
+                    mode="lines+markers",
+
+                    name=title
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            title
+
+        )
+
+
+    # ================================================
+    # Generic Bar Chart
+    # ================================================
+
+    @staticmethod
+    def bar_chart(dataframe, x, y, title):
+
+        fig = go.Figure()
+
+        if dataframe is not None and not dataframe.empty:
+
+            fig.add_trace(
+
+                go.Bar(
+
+                    x=dataframe[x],
+
+                    y=dataframe[y],
+
+                    name=title
+
+                )
+
+            )
+
+        return DashboardCharts.apply_layout(
+
+            fig,
+
+            title
+
+        )
+
+
+    # ================================================
     # Trend Arrow
     # ================================================
 

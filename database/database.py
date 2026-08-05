@@ -332,6 +332,12 @@ class RobotDatabase:
 
     ):
 
+        if hasattr(timestamp, "to_pydatetime"):
+
+            timestamp = timestamp.to_pydatetime()
+
+        timestamp = timestamp.strftime("%Y-%m-%d %H:%M:%S")
+
         self.cursor.execute("""
 
         INSERT INTO alerts(
