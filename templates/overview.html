@@ -65,8 +65,8 @@
   </div>
   <div class="arm-strip">
     {% for motor, color in arm_items %}
-      <div class="arm-chip" style="border-color: {{ color }};">
-        <span class="arm-dot" style="background: {{ color }};"></span>
+      <div class="arm-chip" style="border-color: '{{ color | default("transparent") }}';">
+        <span class="arm-dot" style="background: {{ color | default('transparent') }};"></span>
         {{ motor }}
       </div>
     {% endfor %}
