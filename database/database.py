@@ -15,6 +15,7 @@ Author : Ahad
 """
 
 import sqlite3
+import time
 import pandas as pd
 from config.settings import DATABASE_PATH
 
@@ -36,8 +37,18 @@ class RobotDatabase:
     def __init__(self):
         self.connection = sqlite3.connect(
             DATABASE_PATH,
-            check_same_thread=False
+            check_same_thread=False,
+            timeout=30
         )
+
+        # Enable WAL mode
+        self.connection.execute("PRAGMA journal_mode=WAL;")
+
+        # Better performance
+        self.connection.execute("PRAGMA synchronous=NORMAL;")
+
+        # Wait 30 seconds instead of immediately failing
+        self.connection.execute("PRAGMA busy_timeout=30000;")
 
         self.connection.row_factory = sqlite3.Row
 
@@ -515,7 +526,31 @@ class RobotDatabase:
 
 
     def commit(self):
-        self.connection.commit()    
+
+        retries = 5
+
+        while retries:
+
+            try:
+
+                self.connection.commit()
+                return
+
+            except sqlite3.OperationalError as e:
+
+                if "locked" not in str(e).lower():
+                    raise
+
+                retries -= 1
+                time.sleep(0.5)
+
+        raise sqlite3.OperationalError(
+            "Database remained locked after retries."
+        )  
+
+    def rollback(self):
+
+        self.connection.rollback()
 
     # --------------------------------------------------
     # Close Database

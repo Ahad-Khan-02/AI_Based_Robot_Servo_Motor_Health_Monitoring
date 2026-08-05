@@ -21,7 +21,14 @@ from preprocessing.encoder import ProgramEncoder
 
 from models.model_manager import ModelManager
 
-from config.settings import MOTOR_NAMES, WINDOW_SIZE,NUM_MOTORS,CURRENT_PREFIX, TORQUE_PREFIX
+from config.settings import (
+    CURRENT_ACTIVITY_THRESHOLD,
+    CURRENT_PREFIX,
+    MOTOR_NAMES,
+    NUM_MOTORS,
+    TORQUE_PREFIX,
+    WINDOW_SIZE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +120,21 @@ class PredictionEngine:
             columns=drop_columns,
             errors="ignore"
         )
+
+        X = X.dropna(
+            axis=1,
+            how="all"
+        )
+
+        X = X.select_dtypes(
+            include=["number"]
+        )
+
+        if hasattr(scaler, "feature_names_in_"):
+
+            X = X.reindex(
+                columns=scaler.feature_names_in_
+            )
 
         X_scaled = scaler.transform(X)
 
@@ -223,6 +245,18 @@ class PredictionEngine:
 
                 return False
 
+        sample["program"] = self.encoder.normalize_program(
+            sample["program"]
+        )
+
+        if sample["program"] == "UNKNOWN":
+
+            logger.warning(
+                "Unknown program received; skipping sample."
+            )
+
+            return False
+
         # ----------------------------
         # Numeric fields
         # ----------------------------
@@ -257,6 +291,41 @@ class PredictionEngine:
 
                 logger.warning(
                     f"Invalid numeric value: {field}={value}"
+                )
+
+                return False
+
+        current_values = [
+            abs(float(sample[f"{CURRENT_PREFIX}_{i}"]))
+
+            for i in range(1, NUM_MOTORS + 1)
+        ]
+
+        if max(current_values) <= CURRENT_ACTIVITY_THRESHOLD:
+
+            logger.info(
+                "Idle sample detected; skipping prediction."
+            )
+
+            return False
+
+        for i in range(1, NUM_MOTORS + 1):
+
+            current_value = sample[f"{CURRENT_PREFIX}_{i}"]
+            torque_value = sample[f"{TORQUE_PREFIX}_{i}"]
+
+            if not (-100 <= current_value <= 100):
+
+                logger.warning(
+                    f"Out-of-range current value: {CURRENT_PREFIX}_{i}={current_value}"
+                )
+
+                return False
+
+            if not (-500 <= torque_value <= 500):
+
+                logger.warning(
+                    f"Out-of-range torque value: {TORQUE_PREFIX}_{i}={torque_value}"
                 )
 
                 return False

@@ -178,13 +178,25 @@ class RobotMonitor:
 
         sample = await self.collector.get_sample()
 
-        sample["program"] = self.encoder.normalize_program(
+        program = self.encoder.normalize_program(
             sample["program"]
         )
 
-        sample["program_encoded"] = self.encoder.encode(
-            sample["program"]
-        )
+        sample["program"] = program
+
+        if program == "UNKNOWN":
+
+            logger.warning(
+                "Unknown program received from robot; sample will not be scored."
+            )
+
+            sample["program_encoded"] = -1
+
+        else:
+
+            sample["program_encoded"] = self.encoder.encode(
+                program
+            )
 
         self.encoder.save()
 
@@ -348,7 +360,19 @@ class RobotMonitor:
         self.save_alerts(prediction)
 
         # Commit everything together
-        self.database.commit()
+        try:
+
+            self.database.commit()
+
+        except Exception:
+
+            self.database.rollback()
+
+            logger.exception(
+                "Database commit failed."
+            )
+
+            raise
 
         # Generate hourly summary if needed
         try:
