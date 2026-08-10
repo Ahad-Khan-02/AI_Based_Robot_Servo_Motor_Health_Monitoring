@@ -22,6 +22,31 @@
   {% endfor %}
 </div>
 
+<!-- <section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Overall Health Trend</h2>
+      <span class="muted">Robot-level prediction history</span>
+    </div>
+    {% if overall_chart %}
+      <div class="chart-frame">{{ overall_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No overall history available.</div>
+    {% endif %}
+  </article> -->
+
+  <!-- <article class="panel">
+    <div class="panel-head">
+      <h2>Motor Health Heatmap</h2>
+      <span class="muted">Current state for all motors</span>
+    </div>
+    {% if heatmap_chart %}
+      <div class="chart-frame">{{ heatmap_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No motor summary data available.</div>
+    {% endif %}
+  </article> -->
+
 <section class="chart-grid two-up">
   <article class="panel">
     <div class="panel-head">
@@ -37,20 +62,6 @@
 
   <article class="panel">
     <div class="panel-head">
-      <h2>Motor Health Heatmap</h2>
-      <span class="muted">Current state for all motors</span>
-    </div>
-    {% if heatmap_chart %}
-      <div class="chart-frame">{{ heatmap_chart | safe }}</div>
-    {% else %}
-      <div class="empty-state">No motor summary data available.</div>
-    {% endif %}
-  </article>
-</section>
-
-<section class="chart-grid two-up">
-  <article class="panel">
-    <div class="panel-head">
       <h2>{{ selected_motor }} Health Trend</h2>
       <span class="muted">Selected motor prediction history</span>
     </div>
@@ -60,6 +71,7 @@
       <div class="empty-state">No motor history available.</div>
     {% endif %}
   </article>
+</section>
 
   <article class="panel">
     <div class="panel-head">
@@ -77,6 +89,22 @@
     {% endif %}
   </article>
 </section>
+
+<!-- <section class="chart-grid two-up">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>{{ selected_motor }} Health Trend</h2>
+      <span class="muted">Selected motor prediction history</span>
+    </div>
+    {% if motor_history_chart %}
+      <div class="chart-frame">{{ motor_history_chart | safe }}</div>
+    {% else %}
+      <div class="empty-state">No motor history available.</div>
+    {% endif %}
+  </article>
+
+
+</section> -->
 
 <section class="chart-grid two-up">
   <article class="panel">
