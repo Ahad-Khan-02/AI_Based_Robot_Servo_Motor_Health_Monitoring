@@ -1,0 +1,13 @@
+{
+  "source": "historic reference-training health audit; replace on next model training run",
+  "motor": {
+    "method": "reference_training_health_quantiles",
+    "status_thresholds": {"critical": 13.97, "warning": 76.01},
+    "health_percentiles": {"p5": 13.97, "p50": 76.01, "p95": 93.45}
+  },
+  "overall": {
+    "method": "reference_training_health_quantiles",
+    "status_thresholds": {"critical": 21.51, "warning": 60.98},
+    "health_percentiles": {"p5": 21.51, "p50": 60.98, "p95": 83.08}
+  }
+}

@@ -37,6 +37,8 @@ from config.settings import (
     AE_BATCH_SIZE,
     AE_VALIDATION_SPLIT,
     AE_THRESHOLD_PERCENTILE,
+    IF_HEALTH_WEIGHT,
+    AE_HEALTH_WEIGHT,
 )
 
 from models.autoencoder import AutoencoderModel
@@ -173,6 +175,28 @@ class ModelTrainer:
             threshold,
             MODEL_FOLDER / filename
         )
+
+    @staticmethod
+    def health_calibration(if_model, autoencoder, X_scaled, reference, threshold):
+        """Derive display thresholds from reference-training health indices.
+
+        This deliberately keeps the model anomaly limits (IF predict and AE
+        reconstruction threshold) separate from dashboard status labels.
+        """
+        if_health = if_model.health_score(X_scaled, reference["score_p5"], reference["score_p95"])
+        ae_health = autoencoder.health_score(X_scaled, threshold)
+        health = IF_HEALTH_WEIGHT * if_health + AE_HEALTH_WEIGHT * ae_health
+        return {
+            "method": "reference_training_health_quantiles",
+            "samples": int(len(health)),
+            "status_thresholds": {
+                "critical": float(np.percentile(health, 5)),
+                "warning": float(np.percentile(health, 50)),
+            },
+            "health_percentiles": {"p5": float(np.percentile(health, 5)),
+                                   "p50": float(np.percentile(health, 50)),
+                                   "p95": float(np.percentile(health, 95))},
+        }
 
     # ==================================================
     # Save Training Information
@@ -347,6 +371,11 @@ class ModelTrainer:
 
         )
 
+        self.manager.save_json(
+            self.health_calibration(if_model, autoencoder, X_scaled, reference, threshold),
+            "motor_health_calibration.json"
+        )
+
         logger.info(
             f"Motor Threshold : {threshold:.6f}"
         )
@@ -507,6 +536,11 @@ class ModelTrainer:
             X_scaled
         )
 
+        self.manager.save_json(
+            self.health_calibration(if_model, autoencoder, X_scaled, reference, threshold),
+            "overall_health_calibration.json"
+        )
+
         # ------------------------------------------
         # Save Models
         # ------------------------------------------
@@ -592,6 +626,11 @@ class ModelTrainer:
         )
 
         self.save_training_info()
+
+        self.manager.save_json({
+            "motor": self.manager.load_json("motor_health_calibration.json"),
+            "overall": self.manager.load_json("overall_health_calibration.json"),
+        }, "health_calibration.json")
 
         self.print_summary()
 

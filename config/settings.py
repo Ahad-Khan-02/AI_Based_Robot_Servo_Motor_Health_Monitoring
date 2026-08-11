@@ -78,6 +78,22 @@ SAMPLING_INTERVAL = LOOP_INTERVAL
 CURRENT_ACTIVITY_THRESHOLD = 0.5
 WINDOW_SIZE = 20
 
+# A model is evaluated only on a complete, homogeneous active window.  These
+# values describe telemetry state; they are not fault thresholds.
+MIN_VALID_WINDOW_SAMPLES = WINDOW_SIZE
+STATE_CONSTANT_STD_THRESHOLD = 0.05
+UNKNOWN_PROGRAM_POLICY = "skip"
+
+# Health is an index derived from model-reference distributions, not a
+# probability.  Status limits are learned during training and saved in
+# health_calibration.json.  These legacy values are only a safe compatibility
+# fallback for the existing, versioned model artifacts (historic P5/median).
+LEGACY_MOTOR_STATUS_THRESHOLDS = {"critical": 13.97, "warning": 76.01}
+LEGACY_OVERALL_STATUS_THRESHOLDS = {"critical": 21.51, "warning": 60.98}
+IF_HEALTH_WEIGHT = 0.40
+AE_HEALTH_WEIGHT = 0.60
+ALERT_PERSISTENCE_WINDOWS = 3
+
 # Isolation Forest
 
 ISOLATION_FOREST_CONTAMINATION = 0.001

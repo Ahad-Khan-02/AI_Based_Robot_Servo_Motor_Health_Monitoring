@@ -106,7 +106,7 @@ class DashboardComponents:
 
         st.metric(
 
-            label="Overall Health",
+            label="Overall Health Index",
 
             value=f"{overall['health']:.2f}%"
 
@@ -310,7 +310,7 @@ class DashboardComponents:
 
             <hr>
 
-            <b>Health</b><br>
+            <b>Health Index</b><br>
             {health:.2f}%<br><br>
 
             <b>Current</b><br>

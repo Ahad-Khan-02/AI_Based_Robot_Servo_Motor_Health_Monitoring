@@ -187,6 +187,19 @@ class RobotDatabase:
         """)
 
         self.connection.commit()
+        # Add diagnostic fields to existing installations without destroying
+        # historical prediction rows.
+        existing = {row[1] for row in self.cursor.execute("PRAGMA table_info(predictions)")}
+        for name, definition in {
+            "if_anomaly": "INTEGER",
+            "ae_anomaly": "INTEGER",
+            "combined_anomaly": "INTEGER",
+            "operating_state": "TEXT",
+            "reason": "TEXT",
+        }.items():
+            if name not in existing:
+                self.cursor.execute(f"ALTER TABLE predictions ADD COLUMN {name} {definition}")
+        self.connection.commit()
 
     # --------------------------------------------------
     # Insert Raw Data
@@ -262,7 +275,12 @@ class RobotDatabase:
         status,
         if_score,
         ae_error,
-        is_anomaly
+        is_anomaly,
+        if_anomaly=None,
+        ae_anomaly=None,
+        combined_anomaly=None,
+        operating_state="ACTIVE",
+        reason=None,
     ):
 
         timestamp = timestamp.strftime("%Y-%m-%d %H:%M:%S")
@@ -289,11 +307,16 @@ class RobotDatabase:
 
             ae_error,
 
-            is_anomaly
+            is_anomaly,
+            if_anomaly,
+            ae_anomaly,
+            combined_anomaly,
+            operating_state,
+            reason
 
             )
 
-            VALUES(?,?,?,?,?,?,?,?,?,?)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 
         """,
 
@@ -318,7 +341,12 @@ class RobotDatabase:
 
             ae_error,
 
-            is_anomaly
+            is_anomaly,
+            if_anomaly,
+            ae_anomaly,
+            combined_anomaly,
+            operating_state,
+            reason
 
         ))
 

@@ -9,7 +9,6 @@ waveform-based anomaly detection.
 """
 
 import logging
-from pyexpat import features
 import numpy as np
 import pandas as pd
 
@@ -28,6 +27,12 @@ from config.settings import (
     NUM_MOTORS,
     TORQUE_PREFIX,
     WINDOW_SIZE,
+    MIN_VALID_WINDOW_SAMPLES,
+    IF_HEALTH_WEIGHT,
+    AE_HEALTH_WEIGHT,
+    ALERT_PERSISTENCE_WINDOWS,
+    LEGACY_MOTOR_STATUS_THRESHOLDS,
+    LEGACY_OVERALL_STATUS_THRESHOLDS,
 )
 
 logger = logging.getLogger(__name__)
@@ -75,6 +80,9 @@ class PredictionEngine:
         self.overall_reference = None
 
         self.load_reference_statistics()
+        self.health_calibration = self._load_health_calibration()
+        self._last_program = None
+        self._alert_counts = {}
 
         logger.info("Prediction Engine Ready.")
 
@@ -98,6 +106,15 @@ class PredictionEngine:
         )
 
         logger.info("Reference statistics loaded.")
+
+    def _load_health_calibration(self):
+        """Load training-only display calibration; retain legacy compatibility."""
+        try:
+            return self.manager.load_json("health_calibration.json")
+        except FileNotFoundError:
+            logger.warning("No health calibration artifact; using documented legacy training quantiles.")
+            return {"motor": {"status_thresholds": LEGACY_MOTOR_STATUS_THRESHOLDS},
+                    "overall": {"status_thresholds": LEGACY_OVERALL_STATUS_THRESHOLDS}}
 
     # ==================================================
     # Prepare Features
@@ -131,10 +148,16 @@ class PredictionEngine:
         )
 
         if hasattr(scaler, "feature_names_in_"):
+            expected = list(scaler.feature_names_in_)
+            missing = [name for name in expected if name not in X.columns]
+            if missing:
+                raise ValueError(f"Feature parity failure: missing {missing}")
+            X = X.reindex(columns=expected)
 
-            X = X.reindex(
-                columns=scaler.feature_names_in_
-            )
+        if X.shape[1] != getattr(scaler, "n_features_in_", X.shape[1]):
+            raise ValueError("Feature parity failure: scaler feature count mismatch")
+        if not np.isfinite(X.to_numpy(dtype=float)).all():
+            raise ValueError("Feature parity failure: non-finite feature value")
 
         X_scaled = scaler.transform(X)
 
@@ -232,7 +255,6 @@ class PredictionEngine:
         REQUIRED_FIELDS = [
             "timestamp",
             "program",
-            "program_encoded",
         ]
 
         for field in REQUIRED_FIELDS:
@@ -249,13 +271,17 @@ class PredictionEngine:
             sample["program"]
         )
 
-        if sample["program"] == "UNKNOWN":
+        encoded = self.encoder.lookup(sample["program"])
+        if sample["program"] == "UNKNOWN" or encoded is None:
 
             logger.warning(
                 "Unknown program received; skipping sample."
             )
 
             return False
+
+        # Inference never accepts a runtime-created category.
+        sample["program_encoded"] = encoded
 
         # ----------------------------
         # Numeric fields
@@ -301,14 +327,6 @@ class PredictionEngine:
             for i in range(1, NUM_MOTORS + 1)
         ]
 
-        if max(current_values) <= CURRENT_ACTIVITY_THRESHOLD:
-
-            logger.info(
-                "Idle sample detected; skipping prediction."
-            )
-
-            return False
-
         for i in range(1, NUM_MOTORS + 1):
 
             current_value = sample[f"{CURRENT_PREFIX}_{i}"]
@@ -340,9 +358,22 @@ class PredictionEngine:
 
             return None
 
+        current_values = [abs(sample[f"{CURRENT_PREFIX}_{i}"]) for i in range(1, NUM_MOTORS + 1)]
+        if max(current_values) <= CURRENT_ACTIVITY_THRESHOLD:
+            # An idle robot is explicitly unscored, never a six-axis failure.
+            self.window.clear()
+            self._last_program = None
+            logger.info("Robot state IDLE; waiting for an active window.")
+            return None
+
+        if self._last_program is not None and sample["program"] != self._last_program:
+            self.window.clear()
+            logger.info("Robot state TRANSITION (%s -> %s); resetting window.", self._last_program, sample["program"])
+        self._last_program = sample["program"]
+
         self.window.add_sample(sample)
 
-        if not self.window.is_full():
+        if len(self.window) < MIN_VALID_WINDOW_SAMPLES:
 
             return None
 
@@ -481,7 +512,9 @@ class PredictionEngine:
 
                 "health": health,
 
-                "status": self.get_status(health),
+                "status": self.get_prediction_status(health, "motor", if_result, ae_result),
+
+                "combined_anomaly": bool(if_result.anomaly and ae_result.anomaly),
 
                 "if_result": if_result,
 
@@ -503,7 +536,7 @@ class PredictionEngine:
 
         return round(
 
-            (0.4 * if_health + 0.6 * ae_health) ,
+            (IF_HEALTH_WEIGHT * if_health + AE_HEALTH_WEIGHT * ae_health) ,
 
             2
 
@@ -558,7 +591,8 @@ class PredictionEngine:
 
             "ae_result": ae_result,
 
-            "status": self.get_status(health)
+            "status": self.get_prediction_status(health, "overall", if_result, ae_result),
+            "combined_anomaly": bool(if_result.anomaly and ae_result.anomaly)
 
         }
     
@@ -566,16 +600,21 @@ class PredictionEngine:
     # Robot Status
     # ==================================================
 
-    def get_status(self, health):
-
-        if health >= 90:
+    def get_status(self, health, level):
+        """Map a health index using thresholds calibrated on reference training data."""
+        limits = self.health_calibration[level]["status_thresholds"]
+        if health >= limits["warning"]:
             return "Healthy"
-
-        elif health >= 70:
+        if health >= limits["critical"]:
             return "Warning"
+        return "Critical"
 
-        else:
-            return "Critical"
+    def get_prediction_status(self, health, level, if_result, ae_result):
+        """Do not label a one-model disagreement as a confirmed critical fault."""
+        status = self.get_status(health, level)
+        if status == "Critical" and not (if_result.anomaly and ae_result.anomaly):
+            return "Warning"
+        return status
         
 
     # ==================================================
@@ -596,7 +635,10 @@ class PredictionEngine:
 
         for motor in motor_results:
 
-            if motor["status"] == "Critical":
+            key = motor["motor_name"]
+            self._alert_counts[key] = self._alert_counts.get(key, 0) + 1 if motor["combined_anomaly"] else 0
+            if (motor["combined_anomaly"] and self._alert_counts[key] >= ALERT_PERSISTENCE_WINDOWS
+                    and motor["status"] == "Critical"):
 
                 alerts.append({
 
@@ -609,7 +651,8 @@ class PredictionEngine:
 
                 })
 
-            elif motor["status"] == "Warning":
+            elif (motor["combined_anomaly"] and self._alert_counts[key] >= ALERT_PERSISTENCE_WINDOWS
+                  and motor["status"] == "Warning"):
 
                 alerts.append({
 
@@ -622,7 +665,10 @@ class PredictionEngine:
 
                 })
 
-        if overall_result["status"] == "Critical":
+        key = "Robot"
+        self._alert_counts[key] = self._alert_counts.get(key, 0) + 1 if overall_result["combined_anomaly"] else 0
+        if (overall_result["combined_anomaly"] and self._alert_counts[key] >= ALERT_PERSISTENCE_WINDOWS
+                and overall_result["status"] == "Critical"):
 
             alerts.append({
 

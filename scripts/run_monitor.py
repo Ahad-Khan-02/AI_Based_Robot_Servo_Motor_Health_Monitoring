@@ -184,7 +184,8 @@ class RobotMonitor:
 
         sample["program"] = program
 
-        if program == "UNKNOWN":
+        encoded = self.encoder.lookup(program)
+        if program == "UNKNOWN" or encoded is None:
 
             logger.warning(
                 "Unknown program received from robot; sample will not be scored."
@@ -194,11 +195,10 @@ class RobotMonitor:
 
         else:
 
-            sample["program_encoded"] = self.encoder.encode(
-                program
-            )
+            sample["program_encoded"] = encoded
 
-        self.encoder.save()
+        # The inference encoder is immutable.  New programs are curated and
+        # incorporated only by the offline training workflow.
 
         return sample
 
@@ -260,11 +260,12 @@ class RobotMonitor:
 
                 ae_error=motor["ae_result"].raw_score,
 
-                is_anomaly=int(
-                    motor["if_result"].anomaly
-                    or
-                    motor["ae_result"].anomaly
-                )
+                is_anomaly=int(motor["combined_anomaly"]),
+
+                if_anomaly=int(motor["if_result"].anomaly),
+                ae_anomaly=int(motor["ae_result"].anomaly),
+                combined_anomaly=int(motor["combined_anomaly"]),
+                reason=("combined anomaly" if motor["combined_anomaly"] else "model disagreement or normal")
 
             )
 
@@ -299,11 +300,12 @@ class RobotMonitor:
 
             ae_error=overall["ae_result"].raw_score,
 
-            is_anomaly=int(
-                overall["if_result"].anomaly
-                or
-                overall["ae_result"].anomaly
-            )
+                is_anomaly=int(overall["combined_anomaly"]),
+
+                if_anomaly=int(overall["if_result"].anomaly),
+                ae_anomaly=int(overall["ae_result"].anomaly),
+                combined_anomaly=int(overall["combined_anomaly"]),
+                reason=("combined anomaly" if overall["combined_anomaly"] else "model disagreement or normal")
 
         )
 

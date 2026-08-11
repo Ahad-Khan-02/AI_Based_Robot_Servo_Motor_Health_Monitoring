@@ -138,15 +138,28 @@ class ProgramEncoder:
     # Encode One Program
     # --------------------------------------------------
 
-    def encode(self, program):
+    def encode(self, program, allow_new=True):
+        """Encode a program.
+
+        ``allow_new`` is for the offline training/data-curation workflow only.
+        Live inference must use :meth:`lookup` so a controller typo cannot
+        change the categorical feature expected by a persisted model.
+        """
 
         program = self.normalize_program(program)
 
-        if program not in self.mapping:
+        if program not in self.mapping and allow_new:
 
             self.add_program(program)
 
+        if program not in self.mapping:
+            return None
+
         return self.mapping[program]
+
+    def lookup(self, program):
+        """Return a persisted category or ``None`` without mutating files."""
+        return self.mapping.get(self.normalize_program(program))
 
     # --------------------------------------------------
     # Encode DataFrame
