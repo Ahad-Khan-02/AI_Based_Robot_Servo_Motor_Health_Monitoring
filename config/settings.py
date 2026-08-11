@@ -108,7 +108,7 @@ SUMMARY_INTERVAL_HOURS = 1
 # DASHBOARD
 # ==========================================================
 
-DASHBOARD_REFRESH_SECONDS = 2
+DASHBOARD_REFRESH_SECONDS = 1
 
 # ==========================================================
 # CREATE REQUIRED FOLDERS
