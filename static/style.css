@@ -329,15 +329,15 @@ a {
 }
 
 .status-healthy {
-  box-shadow: inset 0 0 0 1px rgba(70, 211, 154, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(3, 255, 58, 0.3);
 }
 
 .status-warning {
-  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(242, 255, 0, 0.3);
 }
 
 .status-critical {
-  box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(237, 6, 6, 0.404);
 }
 
 .status-offline {
@@ -388,7 +388,7 @@ a {
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 14, 68, 0.804);
   color: var(--text);
 }
 

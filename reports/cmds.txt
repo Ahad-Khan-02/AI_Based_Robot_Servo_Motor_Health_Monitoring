@@ -1,3 +1,0 @@
-git add .
-git commit -m "Added anomaly detection module"
-git push

@@ -125,18 +125,6 @@
     </div>
   </section>
 
-  <section class="panel {{ recommendation.class }}">
-    <div class="panel-head">
-      <h2>Maintenance Recommendation</h2>
-      <span class="muted">Based on {{ motor }} health</span>
-    </div>
-    <p class="recommendation-copy">{{ recommendation.message }}</p>
-    <ul class="recommendation-list">
-      {% for item in recommendation["items"] %}
-        <li>{{ item }}</li>
-      {% endfor %}
-    </ul>
-  </section>
 
   <section class="panel">
     <div class="panel-head">
