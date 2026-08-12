@@ -98,23 +98,47 @@ ALERT_PERSISTENCE_WINDOWS = 3
 # ENGINEERING THRESHOLD SETTINGS
 # ==========================================================
 
-# Fixed rated-current limits supplied manually from the servo
-# nameplate or other trusted source.  These are not derived from
-# telemetry.
+# Independent engineering/reference current limits used for
+# absolute-value threshold monitoring.  These were derived from
+# the stored robot telemetry as reference percentiles, while the
+# observed peaks are preserved separately for transparency.
 THRESHOLD_ALERT_ENABLED = True
+THRESHOLD_ALERT_CONSECUTIVE_SAMPLES = 3
+THRESHOLD_ALERT_RESET_SAMPLES = 1
+CURRENT_THRESHOLD_PERCENTILE = 99.5
+CURRENT_THRESHOLD_SOURCE = "REFERENCE_PERCENTILE"
 
 MOTOR_CURRENT_THRESHOLDS = {
-    "JT1": 10.0,
-    "JT2": 15.0,
-    "JT3": 5.0,
-    "JT4": 2.0,
-    "JT5": 2.5,
-    "JT6": 1.0,
+    "JT1": 9.07,
+    "JT2": 17.61,
+    "JT3": 4.53,
+    "JT4": 1.51,
+    "JT5": 2.01,
+    "JT6": 0.59,
+}
+
+MOTOR_CURRENT_REFERENCE_PEAKS = {
+    "JT1": 12.22984,
+    "JT2": 22.98366,
+    "JT3": 5.96703,
+    "JT4": 2.26515,
+    "JT5": 2.35382,
+    "JT6": 1.06405,
+}
+
+MOTOR_CURRENT_THRESHOLD_METADATA = {
+    motor: {
+        "source": CURRENT_THRESHOLD_SOURCE,
+        "percentile": CURRENT_THRESHOLD_PERCENTILE,
+        "threshold": threshold,
+        "reference_peak": MOTOR_CURRENT_REFERENCE_PEAKS[motor],
+    }
+    for motor, threshold in MOTOR_CURRENT_THRESHOLDS.items()
 }
 
 # Isolation Forest
 
-ISOLATION_FOREST_CONTAMINATION = 0.001
+ISOLATION_FOREST_CONTAMINATION = 0
 
 ISOLATION_FOREST_TREES = 200
 
