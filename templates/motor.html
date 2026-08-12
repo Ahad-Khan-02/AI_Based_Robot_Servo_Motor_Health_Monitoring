@@ -27,20 +27,31 @@
 {% if performance %}
   <section class="metric-grid four-up">
     <div class="metric-card">
-      <span>Health Index</span>
+      <span>Model Health</span>
       <strong>{{ performance.health | percentage(1) }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Threshold Health</span>
+      <strong>{{ threshold_health | percentage(1) }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Model Accuracy</span>
+      <strong>{{ model_accuracy | percentage(1) if model_accuracy is not none else 'N/A' }}</strong>
     </div>
     <div class="metric-card">
       <span>Status</span>
       <strong>{{ performance.status }}</strong>
     </div>
+  </section>
+
+  <section class="metric-grid two-up" style="margin-top: 1rem;">
     <div class="metric-card">
-      <span>Isolation Forest</span>
-      <strong>{{ performance.if_score | number(4) }}</strong>
+      <span>Rated Current</span>
+      <strong>{{ current_threshold | number(2) }} A</strong>
     </div>
     <div class="metric-card">
-      <span>Autoencoder</span>
-      <strong>{{ performance.ae_error | number(6) }}</strong>
+      <span>Threshold Status</span>
+      <strong>{{ current_threshold_status }}</strong>
     </div>
   </section>
 
@@ -85,13 +96,13 @@
 
     <article class="panel">
       <div class="panel-head">
-        <h2>AI Score Trend</h2>
-        <span class="muted">Isolation Forest and autoencoder signals</span>
+      <h2>Threshold Calculated Health Trend</h2>
+      <span class="muted">Current-limit health history</span>
       </div>
-      {% if ai_score_chart %}
-        <div class="chart-frame">{{ ai_score_chart | safe }}</div>
+      {% if threshold_health_chart %}
+        <div class="chart-frame">{{ threshold_health_chart | safe }}</div>
       {% else %}
-        <div class="empty-state">No AI score history available.</div>
+        <div class="empty-state">No threshold health trend available.</div>
       {% endif %}
     </article>
   </section>
@@ -139,7 +150,6 @@
               <th>Time</th>
               <th>Severity</th>
               <th>Message</th>
-              <th>Ack</th>
             </tr>
           </thead>
           <tbody>
@@ -148,7 +158,6 @@
                 <td>{{ alert.timestamp }}</td>
                 <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
                 <td>{{ alert.message }}</td>
-                <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
               </tr>
             {% endfor %}
           </tbody>

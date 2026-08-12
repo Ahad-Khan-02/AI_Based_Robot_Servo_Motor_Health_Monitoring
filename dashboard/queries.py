@@ -27,6 +27,7 @@ import numpy as np
 import re
 
 from database.database import RobotDatabase
+from config.settings import MOTOR_CURRENT_THRESHOLDS
 
 
 class DashboardQueries:
@@ -88,6 +89,234 @@ class DashboardQueries:
     def get_recent_alerts(self, limit=20):
 
         return self.db.get_recent_alerts(limit)
+
+    # ==================================================
+    # Threshold Alerts
+    # ==================================================
+
+    def get_recent_threshold_alerts(
+        self,
+        limit=20,
+        robot_id=None,
+        motor=None,
+        program=None,
+    ):
+
+        return self.db.get_recent_threshold_alerts(
+            limit=limit,
+            robot_id=robot_id,
+            motor=motor,
+            program=program,
+        )
+
+    def get_current_threshold(self, motor):
+
+        return float(MOTOR_CURRENT_THRESHOLDS.get(motor, 0.0))
+
+    def get_alert_feed(self, limit=100, ai_alerts=None, threshold_alerts=None):
+        """Return model and threshold alerts aligned by timestamp, robot, and motor."""
+
+        if ai_alerts is None:
+            ai_alerts = self.get_recent_alerts(limit)
+        if threshold_alerts is None:
+            threshold_alerts = self.get_recent_threshold_alerts(limit)
+        raw = self.db.get_all_raw_data()
+
+        records = {}
+
+        raw_lookup = None
+        if not raw.empty:
+            raw = raw.copy()
+            raw["timestamp_key"] = raw["timestamp"].astype(str).str.slice(0, 19)
+            raw_lookup = raw.sort_values("id").drop_duplicates(
+                subset=["timestamp_key", "robot_id"],
+                keep="last",
+            )
+            raw_lookup = raw_lookup.set_index(["timestamp_key", "robot_id"])
+
+        if not ai_alerts.empty:
+            for _, row in ai_alerts.iterrows():
+                timestamp = str(row["timestamp"])
+                robot_id = row.get("robot_id")
+                motor = row.get("motor")
+                current = None
+                torque = None
+                program = "-"
+
+                if raw_lookup is not None and robot_id:
+                    key = (timestamp[:19], robot_id)
+                    if key in raw_lookup.index:
+                        raw_row = raw_lookup.loc[key]
+                        if isinstance(raw_row, pd.DataFrame):
+                            raw_row = raw_row.iloc[-1]
+                        try:
+                            motor_no = self.motor_number(motor)
+                            current = float(raw_row[f"iqarm_{motor_no}"])
+                            torque = float(raw_row[f"trqnm_{motor_no}"])
+                        except Exception:
+                            current = None
+                            torque = None
+                        program = raw_row.get("program", "-")
+
+                key = (timestamp[:19], robot_id, motor)
+                records[key] = {
+                        "timestamp": timestamp,
+                        "robot_id": robot_id,
+                        "motor": motor,
+                        "model_anomaly": 1,
+                        "threshold_anomaly": 0,
+                        "model_alert_id": int(row["id"]),
+                        "threshold_alert_id": None,
+                        "current": current,
+                        "torque": torque,
+                        "program": program,
+                        "message": row.get("message", "AI anomaly detected"),
+                    }
+
+        if not threshold_alerts.empty:
+            for _, row in threshold_alerts.iterrows():
+                timestamp = str(row["timestamp"])
+                robot_id = row["robot_id"]
+                motor = row["motor"]
+                key = (timestamp[:19], robot_id, motor)
+                record = records.get(key, {
+                        "timestamp": timestamp,
+                        "robot_id": robot_id,
+                        "motor": row["motor"],
+                        "model_anomaly": 0,
+                        "threshold_anomaly": 0,
+                        "model_alert_id": None,
+                        "threshold_alert_id": None,
+                        "current": float(row["current"]),
+                        "torque": float(row["torque"]),
+                        "program": row["program"],
+                        "message": row.get("reason", f"{row['motor']} current exceeded rated value"),
+                    })
+                record["threshold_anomaly"] = 1
+                record["threshold_alert_id"] = int(row["id"])
+                records[key] = record
+
+        if not records:
+            return pd.DataFrame(
+                columns=["timestamp", "motor", "model_anomaly", "threshold_anomaly", "current", "torque", "program"]
+            )
+
+        feed = pd.DataFrame.from_records(list(records.values()))
+        feed["timestamp_sort"] = pd.to_datetime(feed["timestamp"], errors="coerce")
+        feed = feed.sort_values(["timestamp_sort", "motor"], ascending=[False, True])
+        feed = feed.drop(columns=["timestamp_sort"])
+        return feed.head(limit).reset_index(drop=True)
+
+    def get_active_alert_feed(self, limit=100, date=None, motor=None, source=None, overview_only=False, motors_only=False):
+        """Only unacknowledged alerts are shown on dashboard alert views."""
+        ai = self.db.get_recent_alerts(limit * 2)
+        threshold = self.db.get_recent_threshold_alerts(limit * 2)
+        if not ai.empty:
+            ai = ai[ai["acknowledged"].fillna(0).astype(int) == 0]
+        if not threshold.empty:
+            threshold = threshold[threshold["acknowledged"].fillna(0).astype(int) == 0]
+
+        feed = self.get_alert_feed(limit * 2, ai_alerts=ai, threshold_alerts=threshold)
+        if date and not feed.empty:
+            feed = feed[feed["timestamp"].astype(str).str.startswith(date)]
+        if motor and not feed.empty:
+            feed = feed[feed["motor"].astype(str) == motor]
+        if source == "model" and not feed.empty:
+            feed = feed[feed["model_anomaly"].astype(int) == 1]
+        elif source == "threshold" and not feed.empty:
+            feed = feed[feed["threshold_anomaly"].astype(int) == 1]
+        if (overview_only or motors_only) and not feed.empty:
+            feed = feed[feed["motor"].astype(str).str.fullmatch(r"JT[1-6]")]
+        return feed.head(limit).reset_index(drop=True)
+
+    def get_latest_threshold_motor_healths(self):
+        """Return the latest existing threshold-calculated health for each JT motor."""
+        history = self._threshold_health_history()
+        if history.empty:
+            return {}
+        latest = history.sort_values("timestamp").groupby("motor", as_index=False).tail(1)
+        return {
+            row["motor"]: {
+                "health": float(row["health"]),
+                "status": "Critical" if int(row["is_anomaly"]) else "Healthy",
+            }
+            for _, row in latest.iterrows()
+        }
+
+    def acknowledge_alert(self, source, alert_id):
+        if source == "model":
+            self.db.acknowledge_alert(alert_id)
+        elif source == "threshold":
+            self.db.acknowledge_threshold_alert(alert_id)
+
+    def _threshold_health_history(self, motor=None, limit=300):
+        raw = self.db.get_all_raw_data()
+        if raw.empty:
+            return pd.DataFrame(columns=["timestamp", "health", "is_anomaly"])
+        records = []
+        motors = [motor] if motor else [f"JT{i}" for i in range(1, 7)]
+        for label in motors:
+            number = self.motor_number(label)
+            values = pd.to_numeric(raw[f"iqarm_{number}"], errors="coerce")
+            anomaly = (values.abs() > self.get_current_threshold(label)).astype(int)
+            records.extend({"timestamp": timestamp, "motor": label, "health": 100.0 * (1 - flag), "is_anomaly": int(flag)}
+                           for timestamp, flag in zip(raw["timestamp"], anomaly))
+        history = pd.DataFrame(records)
+        if motor:
+            return history.tail(limit).reset_index(drop=True)
+        return history
+
+    def get_threshold_motor_health_history(self, motor, limit=300):
+        return self._threshold_health_history(motor, limit)
+
+    def get_threshold_overall_health_history(self, limit=300):
+        history = self._threshold_health_history()
+        if history.empty:
+            return history
+        return history.groupby("timestamp", as_index=False)["health"].mean().tail(limit).reset_index(drop=True)
+
+    def get_threshold_kpis(self):
+        history = self._threshold_health_history()
+        if history.empty:
+            return {"overall_health": 0, "healthy": 0, "warning": 0, "critical": 0, "alerts": 0}
+        latest = history.sort_values("timestamp").groupby("motor", as_index=False).tail(1)
+        anomalous = int(latest["is_anomaly"].sum())
+        return {
+            "overall_health": float(latest["health"].mean()),
+            "healthy": int(len(latest) - anomalous),
+            "warning": 0,
+            "critical": anomalous,
+            "alerts": int(self.get_active_alert_feed(100)["threshold_anomaly"].sum()),
+        }
+
+    def get_model_threshold_agreement(self, motor):
+        predictions = self.get_motor_health_history(motor, 300).copy()
+        threshold = self.get_threshold_motor_health_history(motor, 300).copy()
+        if predictions.empty or threshold.empty:
+            return None
+        predictions["key"] = predictions["timestamp"].astype(str).str.slice(0, 19)
+        threshold["key"] = threshold["timestamp"].astype(str).str.slice(0, 19)
+        matched = predictions.merge(threshold[["key", "is_anomaly"]], on="key", how="inner", suffixes=("_model", "_threshold"))
+        if matched.empty:
+            return None
+        return float((matched["is_anomaly_model"].fillna(0).astype(int) == matched["is_anomaly_threshold"].astype(int)).mean() * 100)
+
+    def get_hourly_summary_with_thresholds(self, limit=24):
+        summary = self.get_hourly_summary(limit).copy()
+        if summary.empty:
+            return summary
+        raw = self.db.get_all_raw_data().copy()
+        threshold_counts = {}
+        if not raw.empty:
+            raw["hour_start"] = pd.to_datetime(raw["timestamp"], errors="coerce").dt.floor("h").astype(str)
+            for motor in summary["motor"].dropna().unique():
+                values = pd.to_numeric(raw[f"iqarm_{self.motor_number(motor)}"], errors="coerce")
+                counts = (values.abs() > self.get_current_threshold(motor)).groupby(raw["hour_start"]).sum()
+                threshold_counts.update({(hour, motor): int(count) for hour, count in counts.items()})
+        summary["model_anomaly"] = (pd.to_numeric(summary["anomaly_count"], errors="coerce").fillna(0) > 0).astype(int)
+        summary["threshold_anomaly_count"] = [threshold_counts.get((str(row.hour_start)[:19], row.motor), 0) for row in summary.itertuples()]
+        summary["threshold_anomaly"] = (summary["threshold_anomaly_count"] > 0).astype(int)
+        return summary
 
     # ==================================================
     # Overall Health History
@@ -499,7 +728,8 @@ class DashboardQueries:
 
             "torque": torque,
 
-            "health_history": health
+            "health_history": health,
+            "current_threshold": self.get_current_threshold(motor),
 
         }
 
@@ -514,7 +744,7 @@ class DashboardQueries:
 
         overall = self.get_overall_prediction()
 
-        alerts = self.get_recent_alerts(10)
+        alerts = self.get_active_alert_feed(10, overview_only=True)
 
         return {
 
@@ -534,9 +764,9 @@ class DashboardQueries:
 
                 self.get_robot_status(),
 
-            "kpis":
+            "kpis": self.get_dashboard_kpis(),
 
-                self.get_dashboard_kpis()
+            "threshold_kpis": self.get_threshold_kpis(),
 
         }
 
@@ -784,7 +1014,7 @@ class DashboardQueries:
                 self.get_motor_cards(),
 
             "alerts":
-                self.get_recent_alerts(),
+                self.get_alert_feed(),
 
             "kpis":
                 self.get_dashboard_kpis(),

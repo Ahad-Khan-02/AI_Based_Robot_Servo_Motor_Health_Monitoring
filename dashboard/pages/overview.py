@@ -126,8 +126,10 @@ def show_overview():
         "Recent Alerts"
     )
 
-    DashboardComponents.alert_list(
-        alerts
+    st.dataframe(
+        alerts,
+        use_container_width=True,
+        hide_index=True
     )
 
     st.divider()

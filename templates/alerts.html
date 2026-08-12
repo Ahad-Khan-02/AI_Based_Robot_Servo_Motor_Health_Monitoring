@@ -3,46 +3,48 @@
 <section class="hero-panel">
   <div>
     <div class="eyebrow">Alerts</div>
-    <h1>Critical, warning, and informational events</h1>
-    <p class="hero-copy">Review the latest alert history and the current severity distribution.</p>
-  </div>
-  <div class="hero-status">
-    <span class="status-label">Alert levels</span>
-    <strong>{{ summary.HIGH + summary.MEDIUM + summary.LOW }}</strong>
-    <small>recent records</small>
+    <h1>AI anomaly and current limit alerts</h1>
+    <p class="hero-copy">This page shows the two alert types side by side with the shared context you need to investigate them.</p>
   </div>
 </section>
 
 <section class="metric-grid three-up">
-  <div class="metric-card">
-    <span>High</span>
-    <strong>{{ summary.HIGH }}</strong>
-  </div>
-  <div class="metric-card">
-    <span>Medium</span>
-    <strong>{{ summary.MEDIUM }}</strong>
-  </div>
-  <div class="metric-card">
-    <span>Low</span>
-    <strong>{{ summary.LOW }}</strong>
-  </div>
+  <div class="metric-card"><span>Model Anomalies</span><strong>{{ model_anomalies }}</strong></div>
+  <div class="metric-card"><span>Threshold Anomalies</span><strong>{{ threshold_anomalies }}</strong></div>
 </section>
 
-<section class="chart-grid one-up">
-  <article class="panel">
-    <div class="panel-head">
-      <h2>Alert Distribution</h2>
-      <span class="muted">Severity breakdown</span>
-    </div>
-    <div class="chart-frame">{{ alert_chart | safe }}</div>
-  </article>
+<section class="panel">
+  <div class="panel-head"><h2>JT Alert Distribution</h2><span class="muted">Model and threshold anomalies by motor</span></div>
+  <div class="arm-strip">
+    {% for motor, count in distribution.items() %}
+      <div class="arm-chip"><strong>{{ motor }}</strong><span>{{ count }}</span></div>
+    {% endfor %}
+  </div>
 </section>
 
 <section class="panel">
   <div class="panel-head">
     <h2>Recent Alerts</h2>
-    <span class="muted">Latest alert log entries</span>
+    <span class="muted">AI anomalies and threshold crossings</span>
   </div>
+  <form method="get" class="motor-picker mb-3">
+    <div class="picker-row">
+      <label for="date">Date</label>
+      <input id="date" type="date" name="date" value="{{ selected_date }}">
+      <label for="motor">Motor</label>
+      <select id="motor" name="motor">
+        <option value="">All</option>
+        {% for option in motor_options %}<option value="{{ option }}" {% if option == selected_motor %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select>
+      <label for="source">Source</label>
+      <select id="source" name="source">
+        <option value="">All</option>
+        <option value="model" {% if selected_source == 'model' %}selected{% endif %}>Model</option>
+        <option value="threshold" {% if selected_source == 'threshold' %}selected{% endif %}>Threshold</option>
+      </select>
+      <button class="btn btn-sm btn-outline-light" type="submit">Filter</button>
+    </div>
+  </form>
   {% if alerts %}
     <div class="table-responsive">
       <table class="table table-dark table-striped align-middle dashboard-table">
@@ -50,7 +52,11 @@
           <tr>
             <th>Time</th>
             <th>Motor</th>
-            <th>Severity</th>
+            <th>Model Anomalies</th>
+            <th>Threshold Anomalies</th>
+            <th>Current</th>
+            <th>Torque</th>
+            <th>Program</th>
             <th>Message</th>
             <th>Ack</th>
           </tr>
@@ -60,9 +66,20 @@
             <tr>
               <td>{{ alert.timestamp }}</td>
               <td>{{ alert.motor }}</td>
-              <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
+              <td>{{ alert.model_anomaly }}</td>
+              <td>{{ alert.threshold_anomaly }}</td>
+              <td>{{ alert.current | number(2) if alert.current is not none else '-' }}</td>
+              <td>{{ alert.torque | number(2) if alert.torque is not none else '-' }}</td>
+              <td>{{ alert.program }}</td>
               <td>{{ alert.message }}</td>
-              <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
+              <td>
+                {% if alert.model_alert_id %}
+                  <form method="post" action="{{ url_for('acknowledge_alert') }}"><input type="hidden" name="source" value="model"><input type="hidden" name="alert_id" value="{{ alert.model_alert_id }}"><input type="hidden" name="date" value="{{ selected_date }}"><input type="hidden" name="motor" value="{{ selected_motor }}"><input type="hidden" name="filter_source" value="{{ selected_source }}"><button class="btn btn-sm btn-outline-light" type="submit">Acknowledge</button></form>
+                {% endif %}
+                {% if alert.threshold_alert_id %}
+                  <form method="post" action="{{ url_for('acknowledge_alert') }}" class="mt-1"><input type="hidden" name="source" value="threshold"><input type="hidden" name="alert_id" value="{{ alert.threshold_alert_id }}"><input type="hidden" name="date" value="{{ selected_date }}"><input type="hidden" name="motor" value="{{ selected_motor }}"><input type="hidden" name="filter_source" value="{{ selected_source }}"><button class="btn btn-sm btn-outline-light" type="submit">Acknowledge</button></form>
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>

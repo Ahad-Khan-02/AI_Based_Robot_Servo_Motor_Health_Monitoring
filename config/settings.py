@@ -94,6 +94,24 @@ IF_HEALTH_WEIGHT = 0.40
 AE_HEALTH_WEIGHT = 0.60
 ALERT_PERSISTENCE_WINDOWS = 3
 
+# ==========================================================
+# ENGINEERING THRESHOLD SETTINGS
+# ==========================================================
+
+# Fixed rated-current limits supplied manually from the servo
+# nameplate or other trusted source.  These are not derived from
+# telemetry.
+THRESHOLD_ALERT_ENABLED = True
+
+MOTOR_CURRENT_THRESHOLDS = {
+    "JT1": 10.0,
+    "JT2": 15.0,
+    "JT3": 5.0,
+    "JT4": 2.0,
+    "JT5": 2.5,
+    "JT6": 1.0,
+}
+
 # Isolation Forest
 
 ISOLATION_FOREST_CONTAMINATION = 0.001

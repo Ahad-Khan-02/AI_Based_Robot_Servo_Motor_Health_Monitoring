@@ -55,6 +55,8 @@ def show_motor_analysis(motor):
     current_stats = performance["current"]
 
     torque_stats = performance["torque"]
+    rated_current = query.get_current_threshold(motor)
+    threshold_status = "EXCEEDED" if abs(current_stats["live"]) > rated_current else "NORMAL"
 
     # ---------------------------------------------
     # Header
@@ -118,6 +120,24 @@ def show_motor_analysis(motor):
 
     st.divider()
 
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        DashboardComponents.industrial_card(
+            "Rated Current",
+            f"{rated_current:.2f} A"
+        )
+
+    with col2:
+
+        DashboardComponents.industrial_card(
+            "Threshold Status",
+            threshold_status
+        )
+
+    st.divider()
+
     # ---------------------------------------------
     # Health Gauge
     # ---------------------------------------------
@@ -152,7 +172,8 @@ def show_motor_analysis(motor):
     with col1:
 
         fig = DashboardCharts.current_with_average(
-            current_chart
+            current_chart,
+            threshold=query.get_current_threshold(motor)
         )
 
         st.plotly_chart(

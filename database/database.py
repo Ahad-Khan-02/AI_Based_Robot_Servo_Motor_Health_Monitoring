@@ -16,6 +16,7 @@ Author : Ahad
 
 import sqlite3
 import time
+from datetime import datetime, timezone
 import pandas as pd
 from config.settings import DATABASE_PATH
 
@@ -186,6 +187,42 @@ class RobotDatabase:
         )
         """)
 
+        # ==========================
+        # THRESHOLD ALERTS
+        # ==========================
+
+        self.cursor.execute("""
+        CREATE TABLE IF NOT EXISTS threshold_alerts(
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            timestamp TEXT NOT NULL,
+
+            robot_id TEXT NOT NULL,
+
+            motor TEXT NOT NULL,
+
+            program TEXT NOT NULL,
+
+            current REAL NOT NULL,
+
+            absolute_current REAL NOT NULL,
+
+            current_threshold REAL,
+
+            torque REAL,
+
+            alert_type TEXT,
+
+            reason TEXT,
+
+            acknowledged INTEGER DEFAULT 0,
+
+            created_at TEXT NOT NULL
+
+        )
+        """)
+
         self.connection.commit()
         # Add diagnostic fields to existing installations without destroying
         # historical prediction rows.
@@ -199,6 +236,9 @@ class RobotDatabase:
         }.items():
             if name not in existing:
                 self.cursor.execute(f"ALTER TABLE predictions ADD COLUMN {name} {definition}")
+        threshold_existing = {row[1] for row in self.cursor.execute("PRAGMA table_info(threshold_alerts)")}
+        if "acknowledged" not in threshold_existing:
+            self.cursor.execute("ALTER TABLE threshold_alerts ADD COLUMN acknowledged INTEGER DEFAULT 0")
         self.connection.commit()
 
     # --------------------------------------------------
@@ -349,6 +389,72 @@ class RobotDatabase:
             reason
 
         ))
+
+    # --------------------------------------------------
+    # Insert Threshold Alert
+    # --------------------------------------------------
+
+    def insert_threshold_alert(
+        self,
+        timestamp,
+        robot_id,
+        motor,
+        program,
+        current,
+        torque,
+        current_threshold=None,
+        alert_type="CURRENT LIMIT",
+        message=None,
+        created_at=None,
+    ):
+
+        if hasattr(timestamp, "to_pydatetime"):
+            timestamp = timestamp.to_pydatetime()
+
+        if created_at is None:
+            created_at = datetime.now(timezone.utc)
+        elif hasattr(created_at, "to_pydatetime"):
+            created_at = created_at.to_pydatetime()
+
+        timestamp = timestamp.strftime("%Y-%m-%d %H:%M:%S")
+        created_at = created_at.strftime("%Y-%m-%d %H:%M:%S")
+
+        absolute_current = abs(float(current))
+
+        if message is None:
+            message = f"{motor} current exceeded rated value"
+
+        self.cursor.execute(
+            """
+            INSERT INTO threshold_alerts(
+                timestamp,
+                robot_id,
+                motor,
+                program,
+                current,
+                absolute_current,
+                current_threshold,
+                torque,
+                alert_type,
+                reason,
+                created_at
+            )
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)
+            """,
+            (
+                timestamp,
+                robot_id,
+                motor,
+                program,
+                current,
+                absolute_current,
+                current_threshold,
+                torque,
+                alert_type,
+                message,
+                created_at,
+            ),
+        )
 
 
     # --------------------------------------------------
@@ -663,6 +769,52 @@ class RobotDatabase:
             query,
             (limit,)
         )
+
+    def acknowledge_alert(self, alert_id):
+        self.cursor.execute("UPDATE alerts SET acknowledged=1 WHERE id=?", (alert_id,))
+        self.connection.commit()
+
+    def acknowledge_threshold_alert(self, alert_id):
+        self.cursor.execute("UPDATE threshold_alerts SET acknowledged=1 WHERE id=?", (alert_id,))
+        self.connection.commit()
+
+
+    # --------------------------------------------------
+    # Threshold Alerts
+    # --------------------------------------------------
+
+    def get_recent_threshold_alerts(
+        self,
+        limit=20,
+        robot_id=None,
+        motor=None,
+        program=None,
+    ):
+
+        query = """
+        SELECT *
+        FROM threshold_alerts
+        WHERE 1=1
+        """
+
+        params = []
+
+        if robot_id:
+            query += " AND robot_id=?"
+            params.append(robot_id)
+
+        if motor:
+            query += " AND motor=?"
+            params.append(motor)
+
+        if program:
+            query += " AND program=?"
+            params.append(program)
+
+        query += " ORDER BY id DESC LIMIT ?"
+        params.append(limit)
+
+        return self.execute_query(query, tuple(params))
 
 
     # --------------------------------------------------

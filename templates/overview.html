@@ -15,25 +15,30 @@
 
 <section class="metric-grid">
   <div class="metric-card">
-    <span>Overall Health Index</span>
+    <span>Model Overall Health</span>
     <strong>{{ kpis.overall_health | percentage(1) }}</strong>
   </div>
   <div class="metric-card">
-    <span>Healthy Motors</span>
+    <span>Model Healthy Motors</span>
     <strong>{{ kpis.healthy }}</strong>
   </div>
   <div class="metric-card">
-    <span>Warning Motors</span>
+    <span>Model Warning Motors</span>
     <strong>{{ kpis.warning }}</strong>
   </div>
   <div class="metric-card">
-    <span>Critical Motors</span>
+    <span>Model Critical Motors</span>
     <strong>{{ kpis.critical }}</strong>
   </div>
   <div class="metric-card">
-    <span>Recent Alerts</span>
+    <span>Model Recent Alerts</span>
     <strong>{{ kpis.alerts }}</strong>
   </div>
+  <div class="metric-card"><span>Threshold Overall Health</span><strong>{{ threshold_kpis.overall_health | percentage(1) }}</strong></div>
+  <div class="metric-card"><span>Threshold Healthy Motors</span><strong>{{ threshold_kpis.healthy }}</strong></div>
+  <div class="metric-card"><span>Threshold Warning Motors</span><strong>{{ threshold_kpis.warning }}</strong></div>
+  <div class="metric-card"><span>Threshold Critical Motors</span><strong>{{ threshold_kpis.critical }}</strong></div>
+  <div class="metric-card"><span>Threshold Recent Alerts</span><strong>{{ threshold_kpis.alerts }}</strong></div>
 </section>
 
 <section class="chart-grid two-up">
@@ -43,6 +48,14 @@
       <span class="muted">Latest robot prediction</span>
     </div>
     <div class="chart-frame">{{ overall_chart | safe }}</div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Threshold Overall Health</h2>
+      <span class="muted">Latest threshold calculation</span>
+    </div>
+    <div class="chart-frame">{{ threshold_overall_chart | safe }}</div>
   </article>
 
   <!-- <article class="panel">
@@ -80,12 +93,19 @@
   </div>
   <div class="motor-grid">
     {% for motor in motors %}
-      <a class="motor-card {{ motor.status | status_class }}" href="{{ motor.link }}">
+      <a class="motor-card" href="{{ motor.link }}">
         <div class="motor-card-top">
           <strong>{{ motor.motor }}</strong>
           <span class="pill">{{ motor.status }}</span>
         </div>
-        <div class="motor-health">{{ motor.health | percentage(1) }}</div>
+        <div class="motor-health-line">
+          <span class="health-indicator {{ motor.status | status_class }}"></span>
+          <span>Model Health: {{ motor.health | percentage(1) }}</span>
+        </div>
+        <div class="motor-health-line">
+          <span class="health-indicator {{ motor.threshold_status | status_class }}"></span>
+          <span>Threshold Health: {{ motor.threshold_health | percentage(1) }}</span>
+        </div>
         <div class="motor-meta">Current {{ motor.current | default(0) | number(2) }} A</div>
         <div class="motor-meta">Torque {{ motor.torque | default(0) | number(2) }}</div>
       </a>
@@ -93,38 +113,4 @@
   </div>
 </section>
 
-<section class="panel">
-  <div class="panel-head">
-    <h2>Recent Alerts</h2>
-    <span class="muted">Latest events from the alert log</span>
-  </div>
-  {% if alerts %}
-    <div class="table-responsive">
-      <table class="table table-dark table-striped align-middle dashboard-table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Motor</th>
-            <th>Severity</th>
-            <th>Message</th>
-            <th>Ack</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for alert in alerts %}
-            <tr>
-              <td>{{ alert.timestamp }}</td>
-              <td>{{ alert.motor }}</td>
-              <td><span class="pill {{ alert.severity | severity_class }}">{{ alert.severity }}</span></td>
-              <td>{{ alert.message }}</td>
-              <td><span class="ack {{ 'ack-yes' if alert.acknowledged else 'ack-no' }}">{{ 'Yes' if alert.acknowledged else 'No' }}</span></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="empty-state">No alerts recorded.</div>
-  {% endif %}
-</section>
 {% endblock %}

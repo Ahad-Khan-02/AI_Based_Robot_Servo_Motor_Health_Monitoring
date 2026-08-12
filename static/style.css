@@ -328,6 +328,13 @@ a {
   background: rgba(255, 255, 255, 0.1);
 }
 
+.motor-card .status-healthy,
+.motor-card .status-warning,
+.motor-card .status-critical,
+.motor-card .status-offline {
+  box-shadow: none;
+}
+
 .status-healthy {
   box-shadow: inset 0 0 0 1px rgba(3, 255, 58, 0.3);
 }
@@ -342,6 +349,32 @@ a {
 
 .status-offline {
   box-shadow: inset 0 0 0 1px rgba(145, 164, 199, 0.22);
+}
+
+.motor-health-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.health-indicator {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  animation: health-indicator-blink 1.8s ease-in-out infinite;
+}
+
+.health-indicator.status-healthy { background: #03ff3a; box-shadow: none; }
+.health-indicator.status-warning { background: #f5c451; box-shadow: none; }
+.health-indicator.status-critical { background: #ff6b6b; box-shadow: none; }
+.health-indicator.status-offline { background: #91a4c7; box-shadow: none; }
+
+@keyframes health-indicator-blink {
+  50% { opacity: 0.45; }
 }
 
 .severity-high,

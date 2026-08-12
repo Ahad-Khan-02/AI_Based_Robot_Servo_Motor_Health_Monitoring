@@ -1,14 +1,14 @@
 {
     "R1_PG0": {
-        "samples": 775,
+        "samples": 809,
         "trained": true
     },
     "R1_PG70": {
-        "samples": 417,
+        "samples": 488,
         "trained": true
     },
     "R1_PG71": {
-        "samples": 542,
+        "samples": 551,
         "trained": true
     },
     "R1_PG98": {

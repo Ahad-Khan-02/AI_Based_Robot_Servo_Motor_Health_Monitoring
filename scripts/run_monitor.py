@@ -33,6 +33,7 @@ from data.robot_collector import RobotCollector
 from models.prediction_engine import PredictionEngine
 from preprocessing.encoder import ProgramEncoder
 from analytics.summary_generator import SummaryGenerator
+from monitoring.threshold_monitor import ThresholdMonitor
 from config.settings import CURRENT_PREFIX,TORQUE_PREFIX
 
 
@@ -91,6 +92,12 @@ class RobotMonitor:
 
         self.encoder = ProgramEncoder()
         self.encoder.load()
+
+        # -----------------------------------------
+        # Engineering Threshold Monitor
+        # -----------------------------------------
+
+        self.threshold_monitor = ThresholdMonitor()
 
         logger.info("Robot Monitor initialized successfully.")
 
@@ -335,6 +342,27 @@ class RobotMonitor:
             )
 
     # ======================================================
+    # Save Threshold Alerts
+    # ======================================================
+
+    def save_threshold_alerts(self, threshold_events):
+        """Persist confirmed engineering threshold events."""
+
+        for event in threshold_events:
+            self.database.insert_threshold_alert(
+                timestamp=event.timestamp,
+                robot_id=event.robot_id,
+                motor=event.motor,
+                program=event.program,
+                current=event.current,
+                torque=event.torque,
+                current_threshold=event.threshold,
+                alert_type=event.alert_type,
+                message=event.message,
+                created_at=event.timestamp,
+            )
+
+    # ======================================================
     # Process Sample
     # ======================================================
 
@@ -349,17 +377,24 @@ class RobotMonitor:
         # Run AI prediction
         prediction = self.engine.add_sample(sample)
 
-        # Sliding window not full yet
-        if prediction is None:
-            self.database.commit()
-            return None
+        # Run engineering threshold monitoring independently of AI scoring.
+        threshold_events = self.threshold_monitor.evaluate_sample(
+            sample=sample,
+            robot_id=ROBOT_ID,
+            program=sample["program"],
+            timestamp=sample["timestamp"],
+        )
 
-        # Save prediction results
-        self.save_motor_predictions(prediction)
+        if prediction is not None:
+            # Save prediction results
+            self.save_motor_predictions(prediction)
 
-        self.save_overall_prediction(prediction)
+            self.save_overall_prediction(prediction)
 
-        self.save_alerts(prediction)
+            self.save_alerts(prediction)
+
+        if threshold_events:
+            self.save_threshold_alerts(threshold_events)
 
         # Commit everything together
         try:

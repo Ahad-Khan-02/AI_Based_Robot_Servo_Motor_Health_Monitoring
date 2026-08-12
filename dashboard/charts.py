@@ -59,7 +59,59 @@ class DashboardCharts:
     # ================================================
 
     @staticmethod
-    def current_waveform(df):
+    def _threshold_traces(df, threshold, trace_prefix="Current"):
+
+        traces = []
+
+        if threshold is None:
+            return traces
+
+        threshold = float(threshold)
+        threshold_line = [threshold] * len(df)
+        negative_line = [-threshold] * len(df)
+
+        traces.append(
+            go.Scatter(
+                x=df["timestamp"],
+                y=threshold_line,
+                mode="lines",
+                name=f"+{trace_prefix} Threshold",
+                line=dict(color="#ff6b6b", dash="dash"),
+            )
+        )
+
+        traces.append(
+            go.Scatter(
+                x=df["timestamp"],
+                y=negative_line,
+                mode="lines",
+                name=f"-{trace_prefix} Threshold",
+                line=dict(color="#ff6b6b", dash="dash"),
+                showlegend=False,
+            )
+        )
+
+        if "current" in df.columns:
+            exceed_mask = df["current"].abs() > threshold
+            if exceed_mask.any():
+                traces.append(
+                    go.Scatter(
+                        x=df.loc[exceed_mask, "timestamp"],
+                        y=df.loc[exceed_mask, "current"],
+                        mode="markers",
+                        name="Threshold Exceedance",
+                        marker=dict(
+                            color="#ff4d4d",
+                            size=9,
+                            symbol="diamond",
+                        ),
+                    )
+                )
+
+        return traces
+
+    @staticmethod
+    def current_waveform(df, threshold=None):
 
         fig = go.Figure()
 
@@ -78,6 +130,9 @@ class DashboardCharts:
             )
 
         )
+
+        for trace in DashboardCharts._threshold_traces(df, threshold):
+            fig.add_trace(trace)
 
         if "moving_average" in df.columns:
 
@@ -313,7 +368,7 @@ class DashboardCharts:
     # ================================================
 
     @staticmethod
-    def current_with_average(df):
+    def current_with_average(df, threshold=None):
 
         fig = go.Figure()
 
@@ -332,6 +387,9 @@ class DashboardCharts:
             )
 
         )
+
+        for trace in DashboardCharts._threshold_traces(df, threshold):
+            fig.add_trace(trace)
 
         fig.add_trace(
 
@@ -444,7 +502,7 @@ class DashboardCharts:
     # ================================================
 
     @staticmethod
-    def current_anomaly_chart(df, anomaly_df=None):
+    def current_anomaly_chart(df, anomaly_df=None, threshold=None):
 
         fig = go.Figure()
 
@@ -456,6 +514,9 @@ class DashboardCharts:
                 name="Current"
             )
         )
+
+        for trace in DashboardCharts._threshold_traces(df, threshold):
+            fig.add_trace(trace)
 
         if "moving_average" in df.columns:
 
@@ -907,3 +968,11 @@ class DashboardCharts:
             fig,
             title
         )
+
+    @staticmethod
+    def hourly_threshold_anomalies(summary):
+        fig = go.Figure()
+        for motor in summary["motor"].unique():
+            motor_df = summary[summary["motor"] == motor]
+            fig.add_trace(go.Bar(x=motor_df["hour_start"], y=motor_df["threshold_anomaly_count"], name=motor))
+        return DashboardCharts.apply_layout(fig, "Hourly Threshold Anomaly Count")

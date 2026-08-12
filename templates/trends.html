@@ -61,6 +61,11 @@
   </article>
 
   <article class="panel">
+    <div class="panel-head"><h2>Threshold Overall Health Trend</h2><span class="muted">Threshold-calculated health history</span></div>
+    {% if threshold_overall_chart %}<div class="chart-frame">{{ threshold_overall_chart | safe }}</div>{% else %}<div class="empty-state">No threshold history available.</div>{% endif %}
+  </article>
+
+  <article class="panel">
     <div class="panel-head">
       <h2>{{ selected_motor }} Health Trend</h2>
       <span class="muted">Selected motor prediction history</span>
@@ -70,6 +75,11 @@
     {% else %}
       <div class="empty-state">No motor history available.</div>
     {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><h2>{{ selected_motor }} Threshold Health Trend</h2><span class="muted">Threshold-calculated health history</span></div>
+    {% if threshold_motor_history_chart %}<div class="chart-frame">{{ threshold_motor_history_chart | safe }}</div>{% else %}<div class="empty-state">No threshold history available.</div>{% endif %}
   </article>
 </section>
 
@@ -88,6 +98,7 @@
       <div class="empty-state">No waveform history available.</div>
     {% endif %}
   </article>
+
 </section>
 
 <!-- <section class="chart-grid two-up">
@@ -129,6 +140,11 @@
     {% else %}
       <div class="empty-state">No hourly summary available.</div>
     {% endif %}
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><h2>Hourly Threshold Anomalies</h2><span class="muted">Current-limit anomaly count by hour and motor</span></div>
+    {% if hourly_threshold_anomaly_chart %}<div class="chart-frame">{{ hourly_threshold_anomaly_chart | safe }}</div>{% else %}<div class="empty-state">No hourly summary available.</div>{% endif %}
   </article>
 </section>
 
@@ -173,7 +189,8 @@
             <th>Average Current</th>
             <th>Average Torque</th>
             <th>Average Health</th>
-            <th>Anomalies</th>
+            <th>Model Anomalies</th>
+            <th>Threshold Anomalies</th>
           </tr>
         </thead>
         <tbody>
@@ -184,7 +201,8 @@
               <td>{{ row.average_current | number(2) }}</td>
               <td>{{ row.average_torque | number(2) }}</td>
               <td>{{ row.average_health | number(2) }}</td>
-              <td>{{ row.anomaly_count }}</td>
+              <td>{{ row.model_anomaly }}</td>
+              <td>{{ row.threshold_anomaly }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -195,18 +213,4 @@
   {% endif %}
 </section>
 
-<section class="metric-grid three-up">
-  <div class="metric-card">
-    <span>Healthy Motors</span>
-    <strong>{{ kpis.healthy }}</strong>
-  </div>
-  <div class="metric-card">
-    <span>Warning Motors</span>
-    <strong>{{ kpis.warning }}</strong>
-  </div>
-  <div class="metric-card">
-    <span>Critical Motors</span>
-    <strong>{{ kpis.critical }}</strong>
-  </div>
-</section>
 {% endblock %}

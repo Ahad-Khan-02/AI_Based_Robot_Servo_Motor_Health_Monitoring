@@ -1,0 +1,13 @@
+{
+    "method": "reference_training_health_quantiles",
+    "samples": 1836,
+    "status_thresholds": {
+        "critical": 17.662024490519205,
+        "warning": 60.27728681033582
+    },
+    "health_percentiles": {
+        "p5": 17.662024490519205,
+        "p50": 60.27728681033582,
+        "p95": 82.74316342972742
+    }
+}

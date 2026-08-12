@@ -1,13 +1,28 @@
 {
-  "source": "historic reference-training health audit; replace on next model training run",
-  "motor": {
-    "method": "reference_training_health_quantiles",
-    "status_thresholds": {"critical": 13.97, "warning": 76.01},
-    "health_percentiles": {"p5": 13.97, "p50": 76.01, "p95": 93.45}
-  },
-  "overall": {
-    "method": "reference_training_health_quantiles",
-    "status_thresholds": {"critical": 21.51, "warning": 60.98},
-    "health_percentiles": {"p5": 21.51, "p50": 60.98, "p95": 83.08}
-  }
+    "motor": {
+        "method": "reference_training_health_quantiles",
+        "samples": 11016,
+        "status_thresholds": {
+            "critical": 13.652835079884593,
+            "warning": 76.89469393507355
+        },
+        "health_percentiles": {
+            "p5": 13.652835079884593,
+            "p50": 76.89469393507355,
+            "p95": 94.78121695615117
+        }
+    },
+    "overall": {
+        "method": "reference_training_health_quantiles",
+        "samples": 1836,
+        "status_thresholds": {
+            "critical": 17.662024490519205,
+            "warning": 60.27728681033582
+        },
+        "health_percentiles": {
+            "p5": 17.662024490519205,
+            "p50": 60.27728681033582,
+            "p95": 82.74316342972742
+        }
+    }
 }
